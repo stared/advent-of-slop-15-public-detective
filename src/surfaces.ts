@@ -1,9 +1,11 @@
 import * as T from 'three';
 import portraits from './album.jpg';
 import weathered from './wear.jpg';
-import { files } from './papers';
+import { printouts,binders,files } from './papers';
 import atlas from './materials.jpg';
 
+const faces = new Map<string,HTMLCanvasElement>();
+export const printedFace=(name:string)=>faces.get(name)!.toDataURL();
 export async function makeTextures() {
   const [album, materials, wear] = await Promise.all(
     [portraits, atlas, weathered].map(async (url) => {
@@ -87,33 +89,34 @@ export async function makeTextures() {
   cal.fillStyle = '#b72214';
   cal.font = '600 46px Caveat';
   cal.fillText('4B — returns', 467, 894);
-  for (const [name, title, unit] of [
-    ['plot', 'The younger brothers', 'IQ points vs. 1962'],
-    ['hist', 'With help', 'Practice gain, %'],
-    ['trend', 'Without help', 'Relative score, %'],
-    ['network', 'The next class', 'Births per woman'],
-  ] as const) {
-    const sheet = files.flatMap((f) => f.sheets).find((s) => s.title === title)!;
-    const c = paint(name, 640, 432);
+  faces.set('calendar',cal.canvas);
+  for (const [name,[file,index]] of Object.entries(printouts)){
+    const sheet=files[file]!.sheets[index]!;
+    const c = paint(name,1280,864);
+    c.scale(2,2);
+    faces.set(name,c.canvas);
     c.fillStyle = '#e7e1d4';
     c.fillRect(0, 0, 640, 432);
     c.fillStyle = '#161d22';
     c.font = 'bold 33px Georgia';
-    c.fillText(title, 48, 57);
+    c.fillText(sheet.title, 48, 57);
     c.font = '21px Arial';
-    c.fillText(unit, 48, 89);
+    c.fillText(sheet.metric!, 48, 89,545);
+    if(!sheet.rows){
+      c.font='bold 86px Georgia';
+      c.fillText(sheet.quote!,48,222);
+      c.font='20px Georgia';
+      c.fillText(sheet.cite!,48,390);
+      continue;
+    }
     const rows = sheet.rows!;
     const min = Math.min(0, ...rows.map((row) => row[1])),
       max = Math.max(...rows.map((row) => row[1]));
     const y = (n: number) => 318 - (173 * (n - min)) / (max - min);
     c.strokeStyle = '#26313966';
     c.lineWidth = 2;
-    for (let i = 0; i < 5; i++) {
-      c.beginPath();
-      c.moveTo(52, 134 + 46 * i);
-      c.lineTo(588, 134 + 46 * i);
-      c.stroke();
-    }
+    c.beginPath();
+    c.moveTo(52,y(0));c.lineTo(588,y(0));c.stroke();
     rows.forEach(([label, n, value], i) => {
       const x = 52 + (i + 0.5) * (536 / rows.length);
       c.fillStyle = n < 0 ? '#903920' : '#384e57';
@@ -121,9 +124,11 @@ export async function makeTextures() {
       c.fillStyle = '#1f2c37';
       c.textAlign = 'center';
       c.font = 'bold 21px Arial';
-      c.fillText(value, x, y(n) - 9);
+      if(n<0)c.fillStyle='#fff';
+      c.fillText(value,x,y(n)-9);
+      c.fillStyle='#1f2c37';
       c.font = '22px Arial';
-      c.fillText(label, x, 356);
+      c.fillText(label, x, 356,510/rows.length);
     });
     c.font = '18px Georgia';
     c.fillText(sheet.cite!, 320, 403);
@@ -216,16 +221,7 @@ export async function makeTextures() {
       peg.fillRect(x, y, 3, 7);
     }
   [
-    'Flynn',
-    'Reading',
-    'PISA 22',
-    'PISA 25',
-    'Phones',
-    'Tutors',
-    'arXiv',
-    'Links',
-    'Births',
-    'Health',
+    ...binders.map(([label])=>label),
     '2008–11',
     '4B / 1999',
     'Fieldwork',
@@ -283,7 +279,7 @@ export async function makeTextures() {
   keys.fillStyle = '#535156';
   keys.fillRect(0, 0, 512, 512);
   const rows = [
-    '·123456789012··',
+    '',
     '·1234567890-=←',
     '·QWERTYUIOP[]',
     '·ASDFGHJKL;',
@@ -296,23 +292,10 @@ export async function makeTextures() {
       keys.fillStyle = '#191920';
       keys.fillRect(i * 34, j * 85, 31, 76);
       keys.fillStyle = '#ccc';
-      keys.fillText(rows[j]![i] ?? '', i * 34 + 7, j * 85 + 38);
+      keys.fillText(j===0 ? (['Esc',...Array.from({length:12},(_,k)=>'F'+(k+1)),'Del',''][i]!) : rows[j]![i] ?? '', i * 34 + 7, j * 85 + 38);
     }
   keys.fillStyle = '#191920';
   keys.fillRect(136, 425, 167, 76);
-  const paper = paint('exam');
-  paper.fillStyle = '#efeada';
-  paper.fillRect(0, 0, 512, 512);
-  paper.fillStyle = '#343233';
-  paper.font = 'bold 25px Georgia';
-  paper.fillText('Mathematics   /   Final exam', 38, 61);
-  for (let i = 0; i < 31; i++) {
-    paper.fillStyle = i % 6 === 0 ? '#393536' : '#777475';
-    paper.fillRect(39, 94 + i * 12, i % 6 === 0 ? 191 : 407 - ((i * 71) % 99), 3);
-  }
-  paper.fillStyle = '#ac2d21';
-  paper.font = 'italic 42px Georgia';
-  paper.fillText('17 / 20', 342, 429);
   const disk = paint('disk', 512, 216);
   disk.fillStyle = '#ddc996';
   disk.fillRect(0, 0, 512, 216);

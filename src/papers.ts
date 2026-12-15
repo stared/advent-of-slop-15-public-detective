@@ -19,19 +19,8 @@ export const files: File[] = [
     name: 'Wall calendar',
     sheets: [
       {
-        title: 'The class of 1999',
-        metric: 'Warsaw　 /　 15 Dec 2041　 /　 Marking unit 06',
-        body: 'Survey of abandoned dwellings\nCause of human disappearance　________________\n\nFolded into the calendar　 /　15 December 2026',
-        note: 'Count everyone who replied. Letters in the red book. Voice replies on the backup drive by the door. Laptop charger in the top drawer.\n— Marta',
-      },
-      {
-        title: 'Behind December',
-        body: 'Dr M. Wrona   /   Sociology of Education\nResearch seminar   /   15 December 2026\n\nA photocopied page from the winter reading list.',
-        quote:
-          '“Once, men turned their thinking over to machines in the hope that this would set them free.”',
-        cite: 'Frank Herbert · Dune · 1965',
-        url: 'https://sites.prh.com/dune/read-an-excerpt',
-        note: 'I underlined this for my students. One of them asked who marks my work.',
+        title: 'The class of 1999', body:'',
+        note: '4B — who’s replied?\n\nLetters in the red notebook.\nRecordings on the drive by the door.\n\nCount each person once!\n\nCharger’s in the top drawer.',
       },
     ],
   },
@@ -137,7 +126,7 @@ export const files: File[] = [
           ['GPT Tutor', 127, '+127%'],
         ],
         body: 'In a randomised trial at a Turkish high school, one group practised with notes and a textbook. A second could also ask GPT-4 for answers. A third got a version designed with teachers to guide the pupil through the steps. Both groups with AI did better during practice.',
-        note: 'I kept the exam sheets by the laptop.',
+        note: '“Without help” is beside the laptop.',
       },
       {
         title: 'A patient tutor',
@@ -151,7 +140,7 @@ export const files: File[] = [
     ],
   },
   {
-    name: 'Exam sheets',
+    name: 'Seminar papers',
     sheets: [
       {
         ...trial,
@@ -162,7 +151,7 @@ export const files: File[] = [
           ['Exam', -17, '−17%'],
         ],
         body: 'After practising maths, pupils in a Turkish high school sat an exam without any aids. Those who practised with ordinary GPT-4 scored 17% below the control group. The guided tutor group showed no statistically significant exam difference from controls.',
-        note: 'Which of the two marks did I put in the register?',
+        note: '4B — what can you still do from memory?',
       },
       {
         title: 'The reading list',
@@ -206,7 +195,7 @@ export const files: File[] = [
         body: 'A microscope using stimulated Raman scattering picked out microplastics and smaller nanoplastics in samples from three bottled water brands. About nine particles in ten were nanoscale. This count cannot tell us the health effect of drinking the water.',
         cite: 'Qian et al. · PNAS · 2024',
         url: 'https://pubmed.ncbi.nlm.nih.gov/38190543/',
-        note: 'We used to count the things we could see.',
+        note: 'Which brands did they test?',
       },
     ],
   },
@@ -278,3 +267,13 @@ export const files: File[] = [
     ],
   },
 ];
+
+// A printed face and its inspection use the same record.
+export const printouts = {
+ plot:[1,2], hist:[2,2], trend:[1,1], network:[5,4],
+ paper3:[3,0], paper4:[4,1], weather:[4,0],
+} as const;
+export const binders = [
+ ['Dating',5,1],['Reading',1,3],['PISA 22',1,4],['PISA 25',1,5],
+ ['Phones',2,1],['Tutors',2,3],['arXiv',3,1],['Links',3,2],['Handsets',5,2],['Fertility',5,3],
+] as const;

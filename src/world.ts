@@ -211,21 +211,21 @@ export function buildRoom() {
   pin(0.09, 1.543, 0.376, 0.55, 'calendar');
   id = '';
   id = 'paper1';
-  pin(-0.538, 1.46, 0.46, 0.239, 'class', -0.035);
+  pin(-0.538, 1.46, 0.394, 0.263, 'class', -0.035);
   id = '';
   id = 'plot';
   pin(-0.56, 1.76, 0.39, 0.244, 'plot', 0.045);
   id = 'hist';
-  pin(-0.526, 1.18, 0.34, 0.19, 'hist', 0.04);
+  pin(-0.526, 1.18, 0.325, 0.217, 'hist', 0.04);
   id = '';
   pin(-0.23, 1.743, 0.18, 0.178, 'memo', -0.067);
   id = 'trend';
-  pin(0.563, 1.746, 0.408, 0.25, 'trend', -0.033);
+  pin(0.563, 1.746, 0.39, 0.263, 'trend', -0.033);
   id = '';
   pin(0.572, 1.409, 0.35, 0.19, 'trip', 0.06);
   pin(0.445, 1.17, 0.145, 0.153, 'yellow', -0.1);
   id = 'network';
-  pin(-0.226, 1.216, 0.201, 0.217, 'network', -0.05);
+  pin(-0.226, 1.216, 0.201, 0.136, 'network', -0.05);
   id = '';
   for (const x of [0.724, 0.816]) rod([x, 1.598, 0.096], [0.78, 1.308, 0.115], 0.006, '#233753');
   card(0.779, 1.233, 0.12, 0.126, 0.164, 'pass', 0, 0, -0.04);
@@ -308,13 +308,12 @@ export function buildRoom() {
     '#49291b',
   );
   add(new T.TorusGeometry(0.033, 0.008, 8, 24).translate(-0.21, 0.84, 0.397), white);
-  id = 'references';
-  for (let i = 0; i < 3; i++) {
-    const x = -0.89 + i * 0.044,
-      z = 0.536 + i * 0.04;
-    box(x, 0.782 + i * 0.002, z, 0.13, 0.002, 0.181, white, -0.24 + i * 0.2);
-    card(x, 0.7832 + i * 0.002, z, 0.12, 0.17, i === 2 ? 'memo' : 'exam', -0.24 + i * 0.2, up);
+  function printout(name:string,x:number,z:number,w:number,d:number,angle:number){
+    id=name;
+    box(x,.781,z,w,.001,d,white,angle);
+    card(x,.782,z,w,d,name,angle,up);
   }
+  printout('paper4',-.852,.602,.196,.133,-.11);
   id = '';
   rod([-0.725, 0.787, 0.718], [-0.655, 0.787, 0.486], 0.005, '#82432e');
   rod([-0.737, 0.787, 0.71], [-0.697, 0.787, 0.512], 0.005, '#af8151');
@@ -338,15 +337,8 @@ export function buildRoom() {
   card(0.332, 0.936, 0.2, 0.4, 0.244, 'computer', 0, -0.13);
   id = '';
   ball(0.651, 0.803, 0.337, 0.043, iron, 0.54, 1.43);
-  id = 'paper3';
-  for (let i = 0; i < 6; i++) {
-    const x = 0.587 + i * 0.022,
-      y = 0.781 + i * 0.003;
-    const a = rand() * 0.4 - 0.2;
-    box(x, y, 0.602, 0.29, 0.003, 0.316, white, a);
-    card(x, y + 0.0016, 0.602, 0.285, 0.313, 'exam', a, up);
-  }
-  id = 'paper4';
+  printout('paper3',.659,.602,.301,.204,-.095);
+  id = 'bottle';
   cyl(-1.505, 0.925, 0.158, 0.046, 0.265, '#788d94');
   cyl(-1.505, 1.077, 0.158, 0.019, 0.042, '#90a4ae', 0.046);
   cyl(-1.505, 1.11, 0.158, 0.021, 0.025, '#1e395d');
@@ -355,8 +347,7 @@ export function buildRoom() {
     .translate(1.505, -0.926, -0.158)
     .rotateY(Math.PI)
     .translate(-1.505, 0.926, 0.158);
-  id = 'weather';
-  card(-1.758, 0.782, 0.16, 0.244, 0.193, 'exam', 0.053, up);
+  printout('weather',-1.758,.16,.25,.169,.053);
   id = '';
   // Bookcase. The framed photo rests on the board above the gamepad.
   function books(x: number, y: number, z: number, n: number) {

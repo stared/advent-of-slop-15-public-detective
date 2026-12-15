@@ -2,6 +2,7 @@ import * as T from 'three';
 import { sound } from './sound';
 
 const items = {
+  bottle: { label: 'Water bottle', center: [-1.505,.947,.158], pitch:0, yaw:0,distance:.72 },
   gamepad: { label: 'Spare controller', center: [1.846, 1.46, 0.32], pitch: 0.2, yaw: 0, distance: 0.32 },
   drive: { label: 'Backup drive', center: [-1.922, 0.94, 3.238], pitch: 1.28, yaw: 0, distance: 0.34 },
   adapter: { label: 'Laptop charger', center: [0.8, 0.628, 0.551], pitch: 1.1, yaw: 0, distance: 0.3 },
@@ -14,7 +15,7 @@ export function objects(targets: Record<string, Parts>) {
   const panel = document.createElement('dialog');
   panel.className = 'inspection controller';
   panel.innerHTML = `<button class="dismiss" aria-label="Put down" title="Put down (Esc)">×</button>
- <nav class="commands"><button class="turn"><kbd>R</kbd> Turn over</button><button class="take"><kbd>E</kbd> Take</button></nav>`;
+ <nav class="commands"><button class="turn">Turn over</button><button class="take">Take</button></nav>`;
   document.body.append(panel);
   const take = panel.querySelector<HTMLButtonElement>('.take')!;
   const scene = new T.Scene(),
@@ -59,10 +60,11 @@ export function objects(targets: Record<string, Parts>) {
   };
   panel.onkeydown = (e) => {
     if (e.repeat) return;
-    if (e.key.toLowerCase() === 'r') turn();
+    if (['r','ArrowLeft','ArrowRight'].includes(e.key==='R'?'r':e.key)) turn();
     if (e.key.toLowerCase() === 'e') collect();
   };
   panel.onclose = () => {
+    if(panel.open)return;
     renderer?.setAnimationLoop(null);
     accept = undefined;
   };

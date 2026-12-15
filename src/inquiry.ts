@@ -56,8 +56,8 @@ export function investigation(state: Controls, refresh: () => void) {
     if (!state.signed) return 'Return to the calendar. Count each pupil once, even if they wrote and called.';
     if (!prediction) return 'There’s a folded seminar exercise behind the calendar. Make your prediction.';
     if (!opened)
-      return 'Turn over the exam sheets beside the laptop. Compare practice with the unaided exam.';
-    return 'Your answer sheet is under the exam results beside the laptop.';
+      return 'Read “Without help” beside the laptop, then turn it over.';
+    return 'Write your reply on the back of “Without help” beside the laptop.';
   }
   function register() {
     if (state.signed) return forecast();
@@ -78,18 +78,16 @@ export function investigation(state: Controls, refresh: () => void) {
       <h2>Research seminar　 /　 ${recall ? 'Exercise in recall' : 'Exercise in prediction'}</h2>
       <p>In a Turkish high school, one group practised maths with a textbook and notes. Another had the same materials plus a standard GPT-4 chat.</p>
       <div class="practice"><strong>+48%</strong> on practice problems with GPT-4, relative to the first group</div>
-      <aside>On the exam, both groups had to work alone. ${recall ? 'You’ve seen the exam sheet. From memory, how did the GPT group do?' : 'How did the GPT group do?'}</aside>
+      <aside>On the exam, both groups had to work alone. ${recall ? 'You’ve read “Without help”. From memory, how did the GPT group do?' : 'How did the GPT group do?'}</aside>
       ${
         prediction
-          ? `<p>${recall ? 'From memory' : 'My prediction'}　 <i>${prediction}</i></p><aside>Exam sheets beside the laptop. Check the first page.</aside>`
+          ? `<p>${recall ? 'From memory' : 'My prediction'}　 <i>${prediction}</i></p><aside>Check “Without help” beside the laptop.</aside>`
           : `<div class="forecasts">${['Below the first group', 'About the same', 'Above the first group'].map((choice) => `<button>${choice}</button>`).join('')}</div>`
       }
       <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener">Bastani et al. · PNAS · 2025 ↗</a>`;
   }
   function comparison() {
-    return `<aside class="comparison">I wrote “${prediction}”. The exam scores came in 17% lower.
-
-${prediction === 'Below the first group' ? 'The direction was right. I underline the size of the difference.' : 'I turn the two sheets over again.'}</aside>`;
+    return `<aside class="comparison">I wrote “${prediction}”. The exam scores came in 17% lower.</aside>`;
   }
   function bind(article: HTMLElement) {
     article.querySelectorAll<HTMLButtonElement>('.forecasts button').forEach((button) => {
@@ -126,9 +124,9 @@ ${prediction === 'Below the first group' ? 'The direction was right. I underline
     };
   }
   function finalSheet() {
-    return `<h1>One more reply</h1>
-      <h2>Class 4B · 9 former pupils　 /　 Supplement</h2>
-      <p>10　 /　 Name　 <span class="ink">Marking unit 06</span></p>
+    return `<p>After practising with GPT-4, the group scored 17% below the control group on the unaided exam. The guided tutor group showed no statistically significant exam difference.</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/" target="_blank" rel="noopener">Bastani et al. · PNAS · 2025</a>
+
       <aside>What can you still do from memory?</aside>
       <textarea maxlength="160" aria-label="My reply" placeholder="In my own words…" ${state.sealed ? 'readonly' : ''}></textarea>
       <p>${delivered ? 'The paper is on the other side of the door.' : state.sealed ? 'Folded twice. Ready to slip under the door.' : 'Fold twice and pass under the door.'}</p>`;

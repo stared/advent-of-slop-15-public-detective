@@ -175,6 +175,7 @@ export async function play(view: HTMLElement, state: Controls) {
     if (id) (targets[id] ??= []).push(mesh);
   }
   const inspect=objects(targets);
+  state.actions.bottle={label:'Water bottle', use(){this.read=true;inspect('bottle')}};
   state.actions.gamepad={label:'Spare controller',use(){this.read=true;inspect('gamepad')}};
 
   const register = makeRegister(state);
@@ -327,7 +328,7 @@ export async function play(view: HTMLElement, state: Controls) {
     const expanded = !instructions.hidden && help.getAttribute('aria-expanded') === 'true';
     help.setAttribute('aria-expanded', String(!expanded));
     instructions.hidden = expanded;
-    instructions.innerHTML = controls + '<br>' + state.guidance();
+    instructions.innerHTML = controls + '<br>R or ← → turn over · E take · Esc put down<br>' + state.guidance();
     timeout = 0;
   };
   let timeout = 0,

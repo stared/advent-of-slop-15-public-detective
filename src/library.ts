@@ -36,7 +36,7 @@ export const volumes = [
     label: 'Stanisław Lem · Pamiętnik znaleziony w wannie',
     author: 'Stanisław Lem',
     title: 'Pamiętnik znaleziony w wannie',
-    publisher: 'Memoirs Found in a Bathtub',
+    publisher: 'Powieść',
     inscription: 'J. Wrona<br>Marta Wrona · Warszawa, 1994',
     note: 'Dad gave me this when I left for university. He thought the paper plague was the funny part.',
   },
@@ -46,7 +46,7 @@ export const volumes = [
     title: 'Diuna',
     publisher: 'I　·　Iskry　1985',
     inscription: 'Antykwariat　 /　 1998',
-    note: 'I underlined the bit about handing our thinking over to machines. Twenty-eight years later I put it on the reading list.',
+    note: '“Once, men turned their thinking over to machines in the hope that this would set them free.”<br><br>4B — opening question for Tuesday.',
   },
   {
     label: 'Diuna · II',

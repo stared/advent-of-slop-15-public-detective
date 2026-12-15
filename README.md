@@ -15,14 +15,14 @@ Click empty space or press L for mouse look with a central crosshair. Escape rel
 | Highlight objects | Space | Scan button |
 | Inspection light | F | Torch button |
 | Controls and a hint | H | Question mark |
-| Turn a photo or open a book | R, click or drag | Tap or swipe |
+| Turn the calendar, a print or a book cover | R, left or right arrow, click or drag | Tap or swipe |
 | Put down | Escape | × |
 
 Inspect the charger or drive, drag to rotate it, then choose Take or press E. Closing the inspection leaves the item in place. Taking an item or delivering a reply from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.
 
 ## Sources
 
-The flat, disappearance, characters, device contents, background illustrations and handwritten notes are fiction. Figures are transcribed from the following publications. Each printed citation in the game opens its source. The evidence cannot establish a cause of societal collapse.
+The flat, disappearance, characters, device contents, background illustrations and handwritten notes are fiction. Figures are transcribed from the following publications. Turn over the loose charts for the study details and source links. The room and close-up share the same printed faces. The evidence cannot establish a cause of societal collapse.
 
 - [Inside the cover — Frank Herbert · Dune · 1965](https://sites.prh.com/dune/read-an-excerpt)
 - [A moving average — Trahan et al. · Psychological Bulletin · 2014](https://pubmed.ncbi.nlm.nih.gov/24979188/)

@@ -46,7 +46,7 @@ async function desktop(early) {
     assert.equal(await p.locator('article button').count(), 0);
     await close();
     await hit(815, 445);
-    await check('article h1', /Without help/);
+    assert.match(await p.locator('article .figure').getAttribute('alt'), /Without help/);
     await close();
     await hit(704, 380);
     await check('.connect', /drawer/);
@@ -65,11 +65,15 @@ async function desktop(early) {
     await hit(600,315);
     await close();
     await hit(600,315);
-    await click('.take');
+    await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
     await turn(300, 338, 474, -38);
   } else {
     await hit(630, 210);
-    await check('article h1', /class of 1999/);
+    await p.waitForSelector('article .month');
+    await click('.inspection[open] .turn');
+    await p.waitForSelector('.december aside');
+    await check('article aside', /Charger/);
+    await p.waitForTimeout(300);
     await close();
     await p.keyboard.press('h');
     await check('.instructions', /drawer/);
@@ -79,17 +83,17 @@ async function desktop(early) {
   await p.waitForTimeout(450);
   await hit(900,530);
   await click('.controller .turn');
-  await click('.take');
+  await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
   if (!early) {
     await p.waitForTimeout(2100);
     await turn(887, 375, -651, -160);
     await hit(574,318);
-    await click('.take');
-    await p.waitForTimeout(2700);
+    await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
+    await p.waitForTimeout(3500);
     await turn(181, 314, 674, -117);
   }
   await hit(...(early ? [704, 380] : [610, 346]));
-  await check('.connect', /Connect charger/);
+  await check('.electronics[open] .connect', /Connect charger/);
   await click('.connect');
   await click('.mount');
   assert.equal(await p.locator('.draft details').count(), 7);
@@ -113,7 +117,7 @@ async function desktop(early) {
   await check('article h2', early ? /recall/i : /prediction/i);
   await p.locator('.forecasts button').last().click();
   await close();
-  await hit(...(early ? [815, 445] : [693, 377]));
+  await hit(...(early ? [815, 445] : [712, 383]));
   await check('.comparison', /Above.*17% lower/);
   await click('.inspection[open] .turn');
   await click('.fold');
@@ -193,7 +197,7 @@ async function mobile() {
   await p.locator('.forecasts button').first().tap();
   await act('#close');
   await drag(110, 62);
-  await tap(148, 403);
+  await tap(136, 393);
   await act('.inspection[open] .turn');
   await p.locator('textarea').fill('Read a map.');
   await act('.fold');

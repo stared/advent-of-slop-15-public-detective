@@ -1,3 +1,4 @@
+import { printedFace } from './surfaces';
 import { beginAudio, sound } from './sound';
 import '@fontsource/oswald/latin-600.css';
 import '@fontsource/caveat/latin-600.css';
@@ -5,7 +6,7 @@ import './style.css';
 import './inspection.css';
 import { volumes, book } from './library';
 import { installDevices } from './devices';
-import { files, type Sheet } from './papers';
+import { printouts, binders, files, type Sheet } from './papers';
 
 import { play, type Controls } from './game';
 import { investigation, postcards } from './inquiry';
@@ -25,7 +26,7 @@ app.innerHTML = `<section class="view">
 </section>
 <dialog class="inspection" aria-label="Inspect object"><button class="dismiss" id="close" title="Put down (Esc)" aria-label="Put down">×</button><div class="hand"><article tabindex="-1" autofocus></article></div>
 <nav class="commands" aria-label="Object actions">
-<button class="turn"><kbd>R</kbd><span>Turn over</span></button>
+<button class="turn"><span>Turn over</span></button>
 <button class="fold">Fold reply</button>
 
 </nav></dialog>`;
@@ -55,6 +56,7 @@ const hand = dialog.querySelector<HTMLElement>('.hand')!;
 const turn = dialog.querySelector<HTMLButtonElement>('.turn')!;
 const fold = dialog.querySelector<HTMLButtonElement>('.fold')!;
 const close = dialog.querySelector<HTMLButtonElement>('#close')!;
+let objectId='';
 let reverse = false,
   volume = -1,
   turning = false;
@@ -75,6 +77,7 @@ function assign(id: string, file: number, index: number, label?: string) {
     label: label ?? sheet.title,
     use() {
       this.read = true;
+      objectId=id;
       current = file;
       page = index;
       reverse = false;
@@ -89,30 +92,11 @@ function assign(id: string, file: number, index: number, label?: string) {
 assign('paper0', 0, 0, 'Wall calendar');
 assign('paper1', 1, 0, 'Class photograph');
 assign('paper2', 2, 0, 'Red exercise book');
-assign('paper3', 3, 0, 'Exam sheets');
-assign('paper4', 4, 1, 'Water sample');
 assign('paper5', 5, 0, 'Family portrait');
 assign('satchel', 6, 0, 'Inside the satchel');
-assign('album', 5, 1, 'Family album');
-assign('references', 3, 2);
-assign('weather', 4, 0);
-assign('plot', 1, 2);
-assign('hist', 2, 2);
-assign('trend', 3, 0);
-assign('network', 5, 4);
-const archive = [
-  [1, 1],
-  [1, 3],
-  [1, 4],
-  [1, 5],
-  [2, 1],
-  [2, 3],
-  [3, 1],
-  [3, 2],
-  [5, 2],
-  [5, 3],
-] as const;
-archive.forEach(([file, index], i) => assign('file' + i, file, index));
+assign('album',5,0,'Family photograph');
+Object.entries(printouts).forEach(([id,[file,index]])=>assign(id,file,index));
+binders.forEach(([,file, index], i) => assign('file' + i, file, index));
 volumes.forEach(
   (v, i) =>
     (state.actions['volume' + i] = {
@@ -170,9 +154,10 @@ function show() {
   if (calendar) state.calendar = true;
   const letters = current === 2 && page === 0;
   if (letters) state.letters = true;
-  const sheet = files[current]!.sheets[calendar && reverse ? 1 : page]!;
+  const sheet = files[current]!.sheets[page]!;
   update();
-  actions(Boolean(sheet.print || calendar || (exam && story.predicted)), test);
+  const printed=Object.hasOwn(printouts,objectId);
+  actions(Boolean(sheet.print || printed || (calendar && !register)), test);
   article.dataset.paper = sheet.print
     ? 'photo'
     : current === 6
@@ -185,6 +170,8 @@ function show() {
             ? 'exam'
             : 'report';
   article.classList.toggle('answer', test);
+  article.classList.toggle('december',calendar&&!register);
+  article.classList.toggle('research',printed);
   if (sheet.print) {
     article.innerHTML = reverse
       ? `<div class="reverse"><i>${sheet.body}</i><aside>${sheet.note}</aside></div>`
@@ -197,8 +184,16 @@ ${sheet.body}
 ${sheet.note}</p>`;
   } else if (register && !reverse) {
     article.innerHTML = story.register();
-  } else if (test) {
-    article.innerHTML = story.finalSheet();
+  } else if(calendar){
+    article.innerHTML = reverse ? `<aside>${sheet.note}</aside>` : `<img class="month" alt="December 2026, 15th circled" src="${printedFace('calendar')}">`;
+  } else if(printed){
+    const comparison=exam && story.predicted;
+    if(reverse){
+      article.innerHTML=test?story.finalSheet():`<p>${sheet.body}</p><a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a><aside>${sheet.note}</aside>`;
+    }else{
+      const alt=[sheet.title,sheet.metric,sheet.quote,...(sheet.rows??[]).map(([label,,v])=>label+' '+v),sheet.cite].filter(Boolean).join(' · ');
+      article.innerHTML=`<img class="figure" src="${printedFace(objectId)}" alt="${alt}">${comparison?story.comparison():''}`;
+    }
   } else {
     article.innerHTML = `<h1>${sheet.title}</h1>
       ${sheet.quote ? `<div class="quote ${sheet.quote.length > 15 ? 'long' : ''}">${sheet.quote}</div>` : ''}
@@ -206,7 +201,7 @@ ${sheet.note}</p>`;
       ${sheet.rows ? chart(sheet.rows) : ''}
       ${letters ? postcards() : `<p>${sheet.body}</p>`}
       ${sheet.url ? `<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a>` : ''}
-      ${exam && story.predicted ? story.comparison() : `<aside>${sheet.note}</aside>`}`;
+      <aside>${sheet.note}</aside>`;
   }
   story.bind(article);
   const field = article.querySelector('textarea');
@@ -297,11 +292,11 @@ hand.onpointerup = (e) => {
   const dx = e.clientX - startX,
     dy = e.clientY - startY;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) void flip(Math.sign(dx));
-  else if (Math.hypot(dx, dy) < 6 && (article.dataset.paper === 'photo' || volume >= 0)) void flip();
+  else if (Math.hypot(dx, dy) < 6 && (!turn.hidden)) void flip();
 };
 dialog.onkeydown = (e) => {
   if (e.target instanceof HTMLTextAreaElement || e.repeat) return;
-  if (['r', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+  if (['r', 'ArrowLeft', 'ArrowRight'].includes(e.key==='R'?'r':e.key)) {
     e.preventDefault();
     void flip(e.key === 'ArrowLeft' ? -1 : 1);
   }
