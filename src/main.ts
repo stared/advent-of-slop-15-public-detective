@@ -153,7 +153,7 @@ function show() {
   const notebook = objectId === 'paper2';
   const sheet = files[current]!.sheets[page]!;
   const printed = Object.hasOwn(printouts, objectId);
-  actions(Boolean(sheet.print || printed || calendar));
+  actions(Boolean(sheet.print || printed));
   article.dataset.paper = sheet.print
     ? 'photo'
     : current === 6
@@ -178,9 +178,7 @@ ${sheet.note}</p>`;
   } else if (notebook) {
     article.innerHTML = `<aside>${sheet.body}</aside><aside>${sheet.note}</aside>`;
   } else if (calendar) {
-    article.innerHTML = reverse
-      ? `<aside>${sheet.note}</aside>`
-      : `<img class="month" alt="December 2026, 15th circled" src="${printedFace('calendar')}">`;
+    article.innerHTML = `<img class="month" alt="December 2026, 15th circled. ${sheet.note}" src="${printedFace('calendar')}">`;
   } else if (printed) {
     if (reverse) {
       article.innerHTML = `<p>${sheet.body}</p><a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a><aside>${sheet.note}</aside>`;
@@ -212,16 +210,10 @@ function flip(direction = 1) {
     sound?.paper();
     return;
   }
-  stopTurn = turnSheet(
-    hand,
-    article,
-    direction,
-    files[current]!.sheets[page]!.print ?? (current === 0 ? 'calendar' : objectId),
-    () => {
-      reverse = !reverse;
-      show();
-    },
-  );
+  stopTurn = turnSheet(hand, article, direction, files[current]!.sheets[page]!.print ?? objectId, () => {
+    reverse = !reverse;
+    show();
+  });
 }
 turn.onclick = () => void flip();
 close.onclick = () => dialog.close();

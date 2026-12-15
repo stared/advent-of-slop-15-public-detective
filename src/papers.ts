@@ -21,7 +21,7 @@ export const files: File[] = [
       {
         title: 'December 2026',
         body: '',
-        note: 'Tues 15th　10.15\nRoom 208\n\nBastani × 25\nPractice + exam scores\n\nSeparate sheets! Last time they just turned them over.',
+        note: 'Maths with AI\nWhose mark is it\nif they do it\ntogether?',
       },
     ],
   },
@@ -35,8 +35,8 @@ export const files: File[] = [
         note: 'My first class. Dad called me pani profesor all the way home.',
       },
       {
-        title: 'A moving average',
-        metric: 'IQ points gained per decade',
+        title: 'The Flynn effect',
+        metric: 'Gain per decade on older IQ tests',
         rows: [
           ['Low estimate', 2.3, '2.3'],
           ['Mean gain', 2.93, '2.93'],
@@ -48,7 +48,7 @@ export const files: File[] = [
         note: 'What would I have scored on my mother’s test?',
       },
       {
-        title: 'The younger brothers',
+        title: 'When IQ scores turned',
         metric: 'Norway · IQ points relative to 1962 cohort',
         rows: [
           ['1962', 0, '0'],
@@ -62,7 +62,7 @@ export const files: File[] = [
         note: '1975. My year.',
       },
       {
-        title: 'A short story',
+        title: 'Reading at age ten',
         metric: 'Children in learning poverty · share',
         rows: [
           ['2019', 57, '57%'],
@@ -71,11 +71,11 @@ export const files: File[] = [
         body: 'Could a ten-year-old read and understand a short, simple passage? In low- and middle-income countries, an estimated 57% could not before the pandemic. The 2022 update simulated how school disruption could raise that share. The second figure is a projection.',
         cite: 'World Bank et al. · Learning Poverty · Fig. 6 · 2022',
         url: 'https://thedocs.worldbank.org/en/doc/e52f55322528903b27f1b7e61238e416-0200022022/original/Learning-poverty-report-2022-06-21-final-V7-0-conferenceEdition.pdf#page=31',
-        note: 'Ask Magda for the Polish version of the story.',
+        note: 'At ten I was reading to my little sister.',
       },
       {
-        title: 'The missing marks',
-        metric: 'PISA · approximate points lost, 2018–22',
+        title: 'PISA at fifteen',
+        metric: 'OECD average · approximate points lost, 2018–22',
         rows: [
           ['Mathematics', 15, '≈ 15'],
           ['Reading', 10, '≈ 10'],
@@ -96,7 +96,7 @@ export const files: File[] = [
         body: 'Of 74 education systems with comparable reading data, 56 recorded a statistically significant drop. Just five improved. Across the 35 comparable OECD countries in this analysis, fifteen-year-olds lost 25 points on average over seven years.',
         cite: 'OECD · PISA 2025 Results · Vol. I, Annex A1',
         url: 'https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report/trends-in-reading-scores-over-three-pisa-cycles-2018-2025_3fb6c775.html',
-        note: '74 systems here, 35 on my slide. Fix legend.',
+        note: 'Which five improved? What did they do differently?',
       },
     ],
   },
@@ -105,8 +105,8 @@ export const files: File[] = [
     sheets: [
       {
         title: 'Seminar notes',
-        body: '15 XII　 Maths seminar\n\nMonday, second group. Everyone got it right. Then Kasia pointed out I’d left the solution on the other board.',
-        note: 'Tuesday — change the numbers. Wipe both boards.',
+        body: '15 XII　 Maths\n\nI used to mark the crossed-out bits too. You could see where a person changed their mind.',
+        note: 'What do I mark when all I get is a clean answer?',
       },
       {
         title: 'Leave it at the door',
@@ -119,14 +119,14 @@ export const files: File[] = [
       },
       {
         ...trial,
-        title: 'With help',
-        metric: 'Maths practice · relative gain over control',
+        title: 'Maths during practice',
+        metric: 'Practice scores vs. pupils working without AI',
         rows: [
           ['GPT Base', 48, '+48%'],
           ['GPT Tutor', 127, '+127%'],
         ],
         body: 'In a randomised trial at a Turkish high school, one group practised with notes and a textbook. A second could also ask GPT-4 for answers. A third got a version designed with teachers to guide the pupil through the steps. Both groups with AI did better during practice.',
-        note: 'Blue chalk for hints. White for answers.',
+        note: 'What happens when they sit the exam alone?',
       },
       {
         title: 'A patient tutor',
@@ -144,14 +144,14 @@ export const files: File[] = [
     sheets: [
       {
         ...trial,
-        title: 'Without help',
+        title: 'Maths with GPT-4',
         metric: 'GPT Base · score relative to control',
         rows: [
           ['Practice', 48, '+48%'],
           ['Exam', -17, '−17%'],
         ],
         body: 'After practising maths, pupils in a Turkish high school sat an exam without any aids. Those who practised with ordinary GPT-4 scored 17% below the control group. The guided tutor group showed no statistically significant exam difference from controls.',
-        note: 'And a month later?',
+        note: 'From the homework alone I’d have said they were ahead.',
       },
       {
         title: 'The reading list',
@@ -160,7 +160,7 @@ export const files: File[] = [
         body: 'From 2019 to 2023 submission volume grew by 33.6%. In October 2023 alone the archive received 20,710 new submissions. The count measures papers entering a preprint archive. It says little about their quality or who wrote them.',
         cite: 'arXiv · Annual Report · 2023, pp. 5, 20',
         url: 'https://info.arxiv.org/about/reports/2023_arXiv_annual_report.pdf',
-        note: 'Stop printing the abstracts.',
+        note: 'How many of these did I cite after reading just the abstract?',
       },
       {
         title: 'Follow the footnote',
@@ -177,7 +177,7 @@ export const files: File[] = [
     name: 'Field notes by the window',
     sheets: [
       {
-        title: 'Outside',
+        title: 'A warmer world',
         metric: 'Global temperature above 1850–1900 · °C',
         rows: [
           ['2023', 1.45, '+1.45'],
@@ -186,16 +186,16 @@ export const files: File[] = [
         body: 'WMO combined six global datasets. In its 2024 report, the annual near-surface temperature anomalies had uncertainties of ±0.12 °C and ±0.13 °C respectively. The Paris warming threshold concerns a long-term average. A single year above it cannot settle that question.',
         cite: 'WMO · State of the Global Climate 2024 · p. 7',
         url: 'https://wmo.int/sites/default/files/2025-03/WMO-1368-2024_en.pdf#page=7',
-        note: 'Physics still has the old station logs. Ask Jurek.',
+        note: 'What will my students call a normal winter?',
       },
       {
-        title: 'Inside',
+        title: 'In a litre of water',
         quote: '≈ 240,000',
         metric: 'Plastic particles per litre · bottled water',
         body: 'A microscope using stimulated Raman scattering picked out microplastics and smaller nanoplastics in samples from three bottled water brands. About nine particles in ten were nanoscale. This count cannot tell us the health effect of drinking the water.',
         cite: 'Qian et al. · PNAS · 2024',
         url: 'https://pubmed.ncbi.nlm.nih.gov/38190543/',
-        note: 'Which brands?',
+        note: 'They counted the particles. What dose matters?',
       },
     ],
   },
@@ -239,11 +239,11 @@ export const files: File[] = [
         body: 'A meta-analysis covering 223 studies modelled sperm concentration and total sperm count over time. These estimates concern men unselected by fertility status. Neither measure directly counts births. The study could not assign a cause to the trend.',
         cite: 'Levine et al. · Human Reproduction Update · 2023',
         url: 'https://pubmed.ncbi.nlm.nih.gov/36377604/',
-        note: 'Recruitment by decade?',
+        note: 'Were they recruiting the same kinds of men in 1973?',
       },
       {
-        title: 'The next class',
-        metric: 'World · total fertility rate, births per woman',
+        title: 'Births per woman',
+        metric: 'Global total fertility rate',
         rows: [
           ['1990', 3.31, '3.31'],
           ['2024', 2.25, '2.25'],
@@ -261,8 +261,8 @@ export const files: File[] = [
       {
         title: 'Thermos',
         metric: 'From Ania　 /　 14 December',
-        body: 'I took the blue thermos. The other one leaks if you lay it on its side.',
-        note: 'Ogórkowa’s in the fridge. I’ll get the 18.40.\nAnia',
+        body: 'Keep the thermos upright. I’ve only just got the tea out of this bag.',
+        note: 'Ania',
       },
     ],
   },
@@ -271,6 +271,10 @@ export const files: File[] = [
 // A printed face and its inspection use the same record.
 export const printouts = {
   plot: [1, 2],
+  exam: [3, 0],
+  reading: [1, 3],
+  pisa: [1, 4],
+  warming: [4, 0],
   hist: [2, 2],
   trend: [1, 1],
   network: [5, 4],

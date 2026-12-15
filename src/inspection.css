@@ -419,10 +419,6 @@ dialog .dismiss:focus-visible {
   display: block;
   mix-blend-mode: multiply;
 }
-.december aside {
-  font: 600 8cqw/1.16 Caveat;
-  margin: 14% 9%;
-}
 .hand:has(.december):before {
   content: '';
   position: absolute;

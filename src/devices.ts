@@ -21,7 +21,7 @@ const notes = [
   [
     'Climate',
     'One warm year',
-    'Cover the station names this time. Last year I left Warszawa-Okęcie in the filename.',
+    'I remember the winter the Vistula froze. I can’t remember any of the mild ones. I need the station records.',
   ],
 ];
 

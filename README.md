@@ -15,7 +15,7 @@ Click empty space or press L for mouse look with a central crosshair. Escape rel
 | Highlight objects | Space | Scan button |
 | Inspection light | F | Torch button |
 | Controls and a hint | H | Question mark |
-| Turn the calendar, a print or a book cover | R, left or right arrow, click or drag | Tap or swipe |
+| Turn a print or a book cover | R, left or right arrow, click or drag | Tap or swipe |
 | Put down | Escape | × |
 
 Inspect the charger or drive, drag to rotate it, then choose Take or press E. Closing the inspection leaves the item in place. Taking an item from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.

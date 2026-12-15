@@ -46,10 +46,6 @@ function capture(article: HTMLElement, face: string) {
     }
     elements.forEach((el) => el.style.removeProperty('transform'));
   }
-  if (face === 'calendar') {
-    ctx.fillStyle = '#322e23';
-    for (let i = 0; i < 24; i++) ctx.fillRect(width * (0.056 + i * 0.038), 0, width * 0.006, height * 0.024);
-  }
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 4;

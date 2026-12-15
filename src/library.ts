@@ -98,7 +98,7 @@ export const volumes = [
     title: 'Fizyka',
     publisher: 'PWN',
     inscription: 'M. Wrona',
-    note: 'Pendulum demo — bring string. Two lengths.',
+    note: 'Pendulum — double the string. Does the swing take twice as long?',
   },
   {
     label: 'Statystyka',
@@ -106,7 +106,7 @@ export const volumes = [
     title: 'Statystyka',
     publisher: 'PWN',
     inscription: 'Zakład Socjologii',
-    note: 'Whoever borrowed the tables, please bring them back.',
+    note: 'Absentees — leave blank. A zero means they sat the test.',
   },
 ];
 

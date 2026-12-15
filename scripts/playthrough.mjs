@@ -44,8 +44,8 @@ async function desktop(early) {
     assert.equal(await p.locator('.take').isVisible(), false);
     await close();
     for (const [x, y, title, citation] of [
-      [164, 411, 'Outside', 'WMO'],
-      [356, 447, 'Inside', 'Qian'],
+      [164, 411, 'A warmer world', 'WMO'],
+      [356, 447, 'In a litre of water', 'Qian'],
     ]) {
       await hit(x, y);
       assert.ok((await p.locator('article .figure').getAttribute('alt')).startsWith(title));
@@ -53,18 +53,34 @@ async function desktop(early) {
       await check('article a', new RegExp(citation));
       await close();
     }
+    for (const [x, y, result, source] of [
+      [738, 246, /Practice .*48%.*Exam −17%/, 'PMC12232635'],
+      [473, 167, /1975 .*2.8/, 'PMC6042097'],
+      [549, 169, /2022 model 70%/, 'worldbank.org'],
+      [746, 170, /Mean gain 2.93/, '24979188'],
+      [482, 317, /GPT Tutor .*127%/, 'PMC12232635'],
+      [554, 305, /2024 2.25/, 'un.org'],
+      [630, 319, /2024 .*1.55/, 'wmo.int'],
+      [720, 315, /Reading ≈ 10/, '10.1787'],
+    ]) {
+      await hit(x, y);
+      assert.match(await p.locator('article .figure').getAttribute('alt'), result);
+      await p.keyboard.press('r');
+      assert.ok((await p.locator('article a').getAttribute('href')).includes(source));
+      await close();
+    }
     await turn(900, 310, 144, -10);
     await hit(570, 350);
     await p.waitForSelector('.folder .cover.current');
     await click('.inspection[open] .turn');
-    await check('.sleeve.current .recto h1', /short story/);
+    await check('.sleeve.current .recto h1', /Reading at age ten/);
     await p.keyboard.press('ArrowRight');
-    await check('.sleeve.current .recto h1', /missing marks/);
+    await check('.sleeve.current .recto h1', /PISA at fifteen/);
     await p.keyboard.press('ArrowRight');
     await check('.sleeve.current .recto h1', /next sitting/);
     assert.ok(await p.locator('.inspection[open]:focus-within').count());
     await p.keyboard.press('ArrowLeft');
-    await check('.sleeve.current .recto h1', /missing marks/);
+    await check('.sleeve.current .recto h1', /PISA at fifteen/);
     await close();
     await hit(620, 291);
     await p.waitForSelector('.binding.vol2');
@@ -80,7 +96,7 @@ async function desktop(early) {
     assert.equal(await p.locator('article button').count(), 0);
     await close();
     await hit(815, 445);
-    assert.match(await p.locator('article .figure').getAttribute('alt'), /Without help/);
+    assert.match(await p.locator('article .figure').getAttribute('alt'), /Maths with GPT-4/);
     await close();
     await hit(704, 380);
     await check('.connect', /drawer/);
@@ -93,7 +109,7 @@ async function desktop(early) {
     await p.waitForSelector('.hardware .dark');
     await close();
     await hit(573, 452);
-    await check('article', /solution on the other board/);
+    await check('article', /crossed-out bits/);
     await close();
     await turn(800, 300, -474, 38);
     await hit(600, 315);
@@ -106,12 +122,8 @@ async function desktop(early) {
   } else {
     await hit(630, 210);
     await p.waitForSelector('article .month');
-    await click('.inspection[open] .turn');
-    await p.waitForSelector('.in-motion');
-    await p.waitForSelector('.in-motion', { state: 'detached' });
-    await p.waitForSelector('.december aside');
-    await check('article aside', /exam scores/);
-    await p.waitForTimeout(300);
+    assert.match(await p.locator('.month').getAttribute('alt'), /Whose mark/);
+    assert.ok(await p.locator('.inspection[open] .turn').isHidden());
     await close();
     await p.keyboard.press('h');
     await check('.instructions', /turn over/);
@@ -214,8 +226,8 @@ async function mobile() {
   await act('.mount');
   await act('.electronics .leave');
   await tap(216, 335);
-  await act('.inspection[open] .turn');
-  assert.match(await p.locator('article aside').innerText(), /exam scores/);
+  assert.match(await p.locator('.month').getAttribute('alt'), /Whose mark/);
+  assert.ok(await p.locator('.inspection[open] .turn').isHidden());
   await act('#close');
   await drag(110, 62);
   await tap(136, 393);
@@ -227,9 +239,9 @@ async function mobile() {
   await p.waitForSelector('.folder');
   await tap(200, 395);
   await tap(260, 487);
-  assert.match(await p.locator('.current .recto h1').innerText(), /missing marks/);
+  assert.match(await p.locator('.current .recto h1').innerText(), /PISA at fifteen/);
   await drag(-170, 0);
-  assert.match(await p.locator('.current .recto h1').innerText(), /short story/);
+  assert.match(await p.locator('.current .recto h1').innerText(), /Reading at age ten/);
   await p.close();
   console.log('Touch exploration, calendar, study and reverse sleeve swipe passed');
 }

@@ -1,3 +1,4 @@
+import { drawFigure } from './figures';
 import * as T from 'three';
 import portraits from './album.jpg';
 import weathered from './wear.jpg';
@@ -93,63 +94,34 @@ export async function makeTextures() {
   cal.fillStyle = '#b72214';
   cal.font = '600 46px Caveat';
   cal.fillText('10.15 seminar', 467, 894);
+  // A reminder stuck over the photo. The same texture stays on the calendar in hand.
+  cal.save();
+  cal.translate(329, 56);
+  cal.rotate(-0.078);
+  cal.shadowColor = '#210f08a8';
+  cal.shadowOffsetY = 9;
+  cal.shadowBlur = 10;
+  const paper = cal.createLinearGradient(0, 0, 0, 303);
+  paper.addColorStop(0, '#e6cc74');
+  paper.addColorStop(0.21, '#ffe991');
+  paper.addColorStop(1, '#f4d781');
+  cal.fillStyle = paper;
+  cal.fillRect(0, 0, 284, 303);
+  cal.shadowColor = 'transparent';
+  cal.textAlign = 'left';
+  cal.font = '600 43px Caveat';
+  files[0]!.sheets[0]!.note.split('\n').forEach((line, i) => {
+    cal.fillStyle = i ? '#173862' : '#8c3725';
+    cal.fillText(line, 17, 59 + i * 62, 252);
+  });
+  cal.restore();
   faces.set('calendar', cal.canvas);
   for (const [name, [file, index]] of Object.entries(printouts)) {
     const sheet = files[file]!.sheets[index]!;
     const c = paint(name, 1280, 864);
     c.scale(2, 2);
     faces.set(name, c.canvas);
-    c.fillStyle = '#e7e1d4';
-    c.fillRect(0, 0, 640, 432);
-    c.fillStyle = '#161d22';
-    c.font = 'bold 33px Georgia';
-    c.fillText(sheet.title, 48, 57);
-    c.font = '21px Arial';
-    c.fillText(sheet.metric!, 48, 89, 545);
-    if (!sheet.rows) {
-      c.font = 'bold 86px Georgia';
-      c.fillText(sheet.quote!, 48, 222);
-      c.font = '20px Georgia';
-      c.fillText(sheet.cite!, 48, 390);
-      continue;
-    }
-    const rows = sheet.rows!;
-    const min = Math.min(0, ...rows.map((row) => row[1])),
-      max = Math.max(...rows.map((row) => row[1]));
-    const y = (n: number) => 318 - (173 * (n - min)) / (max - min);
-    c.strokeStyle = '#26313966';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(52, y(0));
-    c.lineTo(588, y(0));
-    c.stroke();
-    rows.forEach(([label, n, value], i) => {
-      const x = 52 + (i + 0.5) * (536 / rows.length);
-      c.fillStyle = n < 0 ? '#903920' : '#384e57';
-      c.fillRect(x - 35, y(0), 70, y(n) - y(0));
-      c.fillStyle = '#1f2c37';
-      c.textAlign = 'center';
-      c.font = 'bold 21px Arial';
-      if (n < 0) c.fillStyle = '#fff';
-      c.fillText(value, x, y(n) - 9);
-      c.fillStyle = '#1f2c37';
-      c.font = '22px Arial';
-      c.fillText(label, x, 356, 510 / rows.length);
-    });
-    c.font = '18px Georgia';
-    c.fillText(sheet.cite!, 320, 403);
-  }
-  for (const [name, lines] of [
-    ['memo', ['PISA', 'reading', 'same', 'countries?']],
-    ['yellow', ['Maths', 'practice', 'vs.', 'exam']],
-  ] as const) {
-    const c = paint(name, 320, 320);
-    c.fillStyle = '#ead18d';
-    c.fillRect(0, 0, 320, 320);
-    c.fillStyle = '#283244';
-    c.font = '600 51px Caveat';
-    c.rotate(-0.05);
-    lines.forEach((text, i) => c.fillText(text, 25, 76 + i * 65));
+    drawFigure(c, name, sheet);
   }
   const pass = paint('pass', 310, 430);
   pass.fillStyle = '#d2cebb';
