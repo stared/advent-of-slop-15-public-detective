@@ -298,22 +298,6 @@
 .inspection article[data-paper='photo'] {
   width: min(88vw, 670px, calc((95dvh - 100px) * 1.47));
 }
-.inspection .mark,
-.inspection .forecasts button {
-  background: transparent;
-  color: #203e61;
-  font: 600 22px/1 Caveat;
-  border: 0;
-  border-bottom: 1px dotted #394551;
-  border-radius: 0;
-}
-.inspection .mark:hover,
-.inspection .forecasts button:hover {
-  text-decoration: underline;
-}
-.inspection .roster button {
-  background: transparent;
-}
 .electronics[open] {
   display: flex;
   flex-direction: column;
@@ -466,15 +450,6 @@ dialog .dismiss:focus-visible {
   padding: 0;
   position: relative;
 }
-.research .comparison {
-  position: absolute;
-  top: 3%;
-  right: 3%;
-  width: 35%;
-  margin: 0;
-  font: 600 clamp(14px, 2.9dvh, 23px)/1 Caveat;
-  transform: rotate(3deg);
-}
 .inspection article.research:not(:has(.figure)) {
   background-color: #e9e3d6;
   padding: 4% 7%;
@@ -491,4 +466,17 @@ dialog .dismiss:focus-visible {
   font: italic 15px Georgia;
   color: #554b44;
   text-decoration: none;
+}
+
+.inspection article[data-paper='book'] {
+  background:
+    linear-gradient(to right, #836d4930, transparent 11%), url('./grain.svg'),
+    repeating-linear-gradient(#f6efdb 0 29px, #c9d1c9 29px 30px);
+  width: min(88vw, 465px);
+  padding: 24px 8%;
+}
+.inspection article[data-paper='book'] aside {
+  font: 600 clamp(21px, 3.8vh, 27px)/30px Caveat;
+  transform: rotate(-0.6deg);
+  margin: 8px 0 30px;
 }

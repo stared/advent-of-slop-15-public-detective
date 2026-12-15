@@ -46,7 +46,7 @@ export const volumes = [
     title: 'Diuna',
     publisher: 'I　·　Iskry　1985',
     inscription: 'Antykwariat　 /　 1998',
-    note: '“Once, men turned their thinking over to machines in the hope that this would set them free.”<br><br>4B — opening question for Tuesday.',
+    note: '“Once, men turned their thinking over to machines in the hope that this would set them free.”<br><br>Read aloud on Tuesday.',
   },
   {
     label: 'Diuna · II',
@@ -70,7 +70,7 @@ export function book(index: number) {
   const item = volumes[index]!;
   const ticket =
     index === 2
-      ? '<div class="ticket"><strong>MATRIX</strong>Warszawa · 21 VIII 1999<br>19:30 · Rząd 7 · Miejsce 12</div><i>Pick up the keys to 4B!</i>'
+      ? '<div class="ticket"><strong>MATRIX</strong>Warszawa · 21 VIII 1999<br>19:30 · Rząd 7 · Miejsce 12</div>'
       : '';
   return `<div class="binding vol${index}">
     <div class="pageBlock"><div class="flyleaf"><i>${item.inscription}</i>${ticket}<aside>${item.note}</aside></div></div>

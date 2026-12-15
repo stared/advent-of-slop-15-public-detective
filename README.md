@@ -2,11 +2,11 @@
 
 [Play The Golden Age](https://p.migdal.pl/advent-of-slop-15-public-detective/) · Best with headphones
 
-A first-person 3D mystery for [Public detective, Day 15](https://advent-of-slop.quesma.com/day/15/). In December 2041 a marking machine returns to the Warsaw flat of a social scientist who once taught school. The calendar stopped fifteen years ago.
+A first-person 3D exploration game for [Public detective, Day 15](https://advent-of-slop.quesma.com/day/15/). In December 2041 a marking machine returns to the Warsaw flat of a social scientist who once taught school. The calendar stopped fifteen years ago.
 
 ![Looking into the study from the entrance](./public/preview.png)
 
-Click empty space or press L for mouse look with a central crosshair. Escape releases the pointer. When unlocked, drag the room or click objects directly. Start with the wall calendar. The rest of the room is open to explore. Your reply stays in the browser’s memory until reload.
+Click empty space or press L for mouse look with a central crosshair. Escape releases the pointer. When unlocked, drag the room or click objects directly. Explore in any order. The papers on the board, desk, windowsill and shelves contain all the studies. The external drive holds a copy of the reading list.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Click empty space or press L for mouse look with a central crosshair. Escape rel
 | Turn the calendar, a print or a book cover | R, left or right arrow, click or drag | Tap or swipe |
 | Put down | Escape | × |
 
-Inspect the charger or drive, drag to rotate it, then choose Take or press E. Closing the inspection leaves the item in place. Taking an item or delivering a reply from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.
+Inspect the charger or drive, drag to rotate it, then choose Take or press E. Closing the inspection leaves the item in place. Taking an item from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.
 
 ## Sources
 
@@ -69,4 +69,4 @@ clang++ -O3 -ffast-math -std=c++20 scripts/bake.cpp -o /tmp/flat-bake
 
 ## Playing through a build
 
-Run `pnpm build` then `pnpm test` with Google Chrome installed. [Playwright](https://playwright.dev/) drives Chrome through the room using the visible controls. One test turns slowly towards the wall switch and checks keyboard controls. The desktop routes check both orders of discovery, including the recall exercise for players who read the results early. A separate portrait run uses touch controls for the entire investigation and checks that marks persist after putting down the register. Set `BASE` to test an existing deployment.
+Run `pnpm build` then `pnpm test` with Google Chrome installed. [Playwright](https://playwright.dev/) drives Chrome through the room using the visible controls. One test turns slowly towards the wall switch and checks keyboard controls. The desktop and portrait routes check independent paper inspections, the notebook, the optional laptop reading list and returning to the same calendar. Set `BASE` to test an existing deployment.

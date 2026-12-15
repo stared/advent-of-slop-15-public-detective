@@ -470,68 +470,6 @@ canvas {
     max-width: 94vw;
   }
 }
-.postcards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.postcards div {
-  background: #eee3c8 url('./grain.svg');
-  box-shadow: 0 2px 6px #331e1233;
-  transform: rotate(-2deg);
-  padding: 11px;
-}
-.postcards div:nth-child(even) {
-  transform: rotate(2deg);
-  background-color: #ded9ca;
-}
-.postcards aside {
-  margin: 6px 0;
-  font-size: 23px;
-}
-.postcards small,
-.register small {
-  font: 12px monospace;
-  letter-spacing: 0.04em;
-}
-.roster {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  margin: 7px 0 20px;
-  font: 16px/1.5 Georgia;
-}
-.roster > * {
-  padding: 6px 8px;
-  border: 1px solid #6b594b33;
-}
-.roster button {
-  text-align: left;
-  color: #1b3c70;
-  background: #233a6709;
-}
-.roster button[aria-pressed='true'] {
-  text-decoration: line-through 3px #8e362a;
-  color: #92806f;
-}
-.sum {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font: 20px Georgia;
-}
-.mark {
-  padding: 10px 15px;
-  background: #383e3d;
-  color: #fff4db;
-  font: 16px system-ui;
-}
-.mark:hover {
-  color: white;
-  background: #5a3624;
-}
-.register aside {
-  color: #812f1c;
-}
 .instructions {
   max-width: min(90vw, 540px);
   white-space: normal;
@@ -579,32 +517,6 @@ canvas {
     bottom: 72px;
   }
 }
-.practice {
-  font: 16px/1.35 Georgia;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  border-block: 1px solid #6b625e52;
-  padding: 14px 0;
-}
-.practice strong {
-  font: 600 38px Oswald;
-  color: #763122;
-}
-.forecasts {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.forecasts button {
-  font: 15px/1.35 Arial;
-  flex: 1;
-  padding: 9px 5px;
-  border: 1px solid #37332880;
-}
-.forecasts button:hover {
-  background: #fff7d9;
-}
 article[data-paper='book'] {
   border-left: 10px solid #792f24;
   box-shadow:
@@ -612,22 +524,6 @@ article[data-paper='book'] {
     0 6px 0 #956c54,
     inset 32px 0 42px -40px #341904,
     0 16px 51px #000b;
-}
-article[data-paper='exam'] {
-  transform: rotate(0.56deg);
-  box-shadow:
-    4px 3px 0 #bfb9ab,
-    7px 6px 0 #d9d3c7,
-    0 19px 42px #0009;
-}
-article.answer textarea {
-  background: repeating-linear-gradient(transparent 0 31px, #233d5836 31px 32px);
-  line-height: 32px;
-  padding: 0 6px;
-  height: 130px;
-}
-article[data-paper='calendar'] {
-  border-top: 9px solid #3c4445;
 }
 article[data-paper='photo'] {
   background-color: #ece4d6;
@@ -640,9 +536,6 @@ article[data-paper='family'] {
   background-color: #f1dfbf;
 }
 @media (max-width: 560px) {
-  .forecasts button {
-    font-size: 13px;
-  }
   article[data-paper] {
     transform: none;
   }
@@ -662,9 +555,6 @@ article:focus {
   }
   article aside {
     margin: 16px 0;
-  }
-  article.answer textarea {
-    height: 96px;
   }
 }
 article figure {
@@ -706,10 +596,6 @@ article[data-paper='satchel'] p {
 .view button:not(.audio),
 .pad {
   transition: opacity 0.32s ease;
-}
-.view.delivering button:not(.audio),
-.view.delivering .pad {
-  opacity: 0.13;
 }
 .hardware .desktop {
   max-height: calc(90dvh - 106px);
@@ -784,7 +670,6 @@ article :focus-visible,
   mask: radial-gradient(circle, transparent 3px, #000 3.5px);
   filter: drop-shadow(0 1px 2px #000);
 }
-.aiming.delivering .reticle,
 .aiming button {
   visibility: hidden;
 }

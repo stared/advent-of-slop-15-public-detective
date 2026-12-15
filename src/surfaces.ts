@@ -88,7 +88,7 @@ export async function makeTextures() {
   }
   cal.fillStyle = '#b72214';
   cal.font = '600 46px Caveat';
-  cal.fillText('4B — returns', 467, 894);
+  cal.fillText('10.15 seminar', 467, 894);
   faces.set('calendar', cal.canvas);
   for (const [name, [file, index]] of Object.entries(printouts)) {
     const sheet = files[file]!.sheets[index]!;
@@ -136,8 +136,8 @@ export async function makeTextures() {
     c.fillText(sheet.cite!, 320, 403);
   }
   for (const [name, lines] of [
-    ['memo', ['Field notes', '— codebook', '— duplicates?', '— follow up']],
-    ['yellow', ['4B', 'Letters in', 'red book.', 'Check twice!']],
+    ['memo', ['PISA', 'reading', 'same', 'countries?']],
+    ['yellow', ['Maths', 'practice', 'vs.', 'exam']],
   ] as const) {
     const c = paint(name, 320, 320);
     c.fillStyle = '#ead18d';
@@ -278,7 +278,7 @@ export async function makeTextures() {
       peg.fillStyle = '#352920';
       peg.fillRect(x, y, 3, 7);
     }
-  [...binders.map(([label]) => label), '2008–11', '4B / 1999', 'Fieldwork', 'Codebooks', 'PISA'].forEach(
+  [...binders.map(([label]) => label), '2008–11', 'Methods', 'Fieldwork', 'Codebooks', 'PISA'].forEach(
     (text, i) => {
       const binder = paint('binder' + i, 104, 300);
       binder.fillStyle = '#efe6cf';

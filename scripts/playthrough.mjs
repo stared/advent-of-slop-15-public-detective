@@ -81,7 +81,7 @@ async function desktop(early) {
     await p.waitForSelector('.hardware .dark');
     await close();
     await hit(573, 452);
-    await check('.postcards', /Zofia/);
+    await check('article', /worked solution/);
     await close();
     await turn(800, 300, -474, 38);
     await hit(600, 315);
@@ -96,11 +96,11 @@ async function desktop(early) {
     await p.waitForSelector('article .month');
     await click('.inspection[open] .turn');
     await p.waitForSelector('.december aside');
-    await check('article aside', /Charger/);
+    await check('article aside', /exam scores/);
     await p.waitForTimeout(300);
     await close();
     await p.keyboard.press('h');
-    await check('.instructions', /drawer/);
+    await check('.instructions', /turn over/);
     await p.keyboard.press('h');
   }
   await hit(870, 511);
@@ -124,44 +124,27 @@ async function desktop(early) {
   await check('.electronics[open] .connect', /Connect charger/);
   await click('.connect');
   await click('.mount');
-  assert.equal(await p.locator('.draft details').count(), 7);
+  assert.equal(await p.locator('.draft details').count(), 17);
   await click('.draft details:first-of-type summary');
-  await check('.draft details[open]', /bowline/);
+  await check('.draft details[open]', /Flynn/);
   await close();
   if (!early) {
     await hit(568, 400);
     await close();
   }
   await hit(...(early ? [630, 210] : [557, 228]));
-  const cross = (id) => click('[data-id="' + id + '"]');
-  await cross('04');
-  await cross('06');
-  await click('.mark');
-  await check('.register aside', /Agnieszka/);
-  await cross('06');
-  await cross('16');
-  await check('output', /9 pupils/);
-  await click('.mark');
-  await check('article h2', early ? /recall/i : /prediction/i);
-  await p.locator('.forecasts button').last().click();
+  await p.waitForSelector('article .month');
   await close();
   await hit(...(early ? [815, 445] : [712, 383]));
-  await check('.comparison', /Above.*17% lower/);
   await click('.inspection[open] .turn');
-  await click('.fold');
-  assert.equal(await p.locator('textarea').isEditable(), true);
-  await p.locator('textarea').fill('Thread a needle.');
-  await click('.fold');
-  assert.equal(await p.locator('textarea').isEditable(), false);
-  await click('#close');
-  if (early) await turn(914, 223, -666, 98);
-  else await turn(330, 243, 599, 68);
-  await hit(600, 300);
-  if (!early) await p.waitForTimeout(2200);
-  await p.keyboard.press('h');
-  await check('.instructions', /in the hall/);
+  await check('article p', /17% below/);
+  await check('article a', /Bastani/);
   await p.close();
-  console.log(early ? 'Exam first with reduced motion passed' : 'Walk, collect, predict and deliver passed');
+  console.log(
+    early
+      ? 'Independent paper and device inspections passed'
+      : 'Walking, reading list and repeat inspection passed',
+  );
 }
 async function mobile() {
   const p = await start({
@@ -176,10 +159,10 @@ async function mobile() {
   await p.waitForSelector('article[data-paper=calendar]');
   await p.locator('#close').tap();
   await p.touchscreen.tap(171, 560);
-  await p.waitForSelector('.postcards');
+  await p.waitForSelector('article[data-paper=book]');
   await p.locator('#close').tap();
   await p.locator('.help').tap();
-  assert.match(await p.locator('.instructions').innerText(), /drawer/);
+  assert.match(await p.locator('.instructions').innerText(), /swipe/);
   await p.locator('.help').tap();
   const tap = (x, y) => p.touchscreen.tap(x, y);
   const act = (s) => p.locator(s).tap();
@@ -216,26 +199,15 @@ async function mobile() {
   await act('.mount');
   await act('.electronics .leave');
   await tap(216, 335);
-  await act('[data-id="04"]');
-  await act('#close');
-  await tap(216, 335);
-  assert.equal(await p.locator('[data-id="04"]').getAttribute('aria-pressed'), 'true');
-  await act('[data-id="16"]');
-  await act('.mark');
-  await p.locator('.forecasts button').first().tap();
+  await act('.inspection[open] .turn');
+  assert.match(await p.locator('article aside').innerText(), /exam scores/);
   await act('#close');
   await drag(110, 62);
   await tap(136, 393);
   await act('.inspection[open] .turn');
-  await p.locator('textarea').fill('Read a map.');
-  await act('.fold');
-  await act('#close');
-  await drag(-776, 36);
-  await tap(195, 422);
-  await act('.help');
-  assert.match(await p.locator('.instructions').innerText(), /in the hall/);
+  assert.match(await p.locator('article p').innerText(), /17% below/);
   await p.close();
-  console.log('Touch controls, interrupted register and portrait delivery passed');
+  console.log('Touch exploration, calendar and study passed');
 }
 async function camera() {
   const page = await start();

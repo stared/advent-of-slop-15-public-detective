@@ -1,6 +1,5 @@
 import { objects } from './objects';
 import { finishes, reflectionShader } from './reflections';
-import { makeRegister } from './register';
 import { winter } from './weather';
 import { sound } from './sound';
 import * as T from 'three';
@@ -15,15 +14,6 @@ export type Controls = {
   actions: Record<string, Action>;
   hasAdapter: boolean;
   hasDrive: boolean;
-  calendar: boolean;
-  letters: boolean;
-  backup: boolean;
-  sealed: boolean;
-  crossed: Set<string>;
-  signed: boolean;
-  update: () => void;
-  guidance: () => string;
-  deliver: () => void;
   mount: () => void;
   supply: (target: string, powered: boolean) => void;
 };
@@ -221,9 +211,6 @@ export async function play(view: HTMLElement, state: Controls) {
     },
   };
 
-  const register = makeRegister(state);
-  scene.add(register.sheet);
-  targets.paper0!.push(register.sheet);
   scene.add(new T.AmbientLight(0xffffff, Math.PI));
   const beam = new T.SpotLight(0xffefd8, 13, 6, 0.393, 0.82);
   beam.castShadow = true;
@@ -372,7 +359,10 @@ export async function play(view: HTMLElement, state: Controls) {
     help.setAttribute('aria-expanded', String(!expanded));
     instructions.hidden = expanded;
     instructions.innerHTML =
-      controls + '<br>R or ← → turn over · E take · Esc put down<br>' + state.guidance();
+      controls +
+      (matchMedia('(pointer:coarse)').matches
+        ? '<br>Tap or swipe to turn a sheet · × put down'
+        : '<br>R or ← → turn over · E take · Esc put down');
     timeout = 0;
   };
   let timeout = 0,
@@ -381,73 +371,6 @@ export async function play(view: HTMLElement, state: Controls) {
     notice = text;
     timeout = performance.now() + 2600;
   }
-  const letter = new T.Mesh(
-    new T.BoxGeometry(0.21, 0.003, 0.104),
-    new T.MeshLambertMaterial({ color: '#c0bba9' }),
-  );
-  const flap = document.createElement('canvas');
-  flap.width = 512;
-  flap.height = 256;
-  const paper = flap.getContext('2d')!;
-  const fold = paper.createLinearGradient(0, 0, 0, 256);
-  fold.addColorStop(0, '#d7cdb6');
-  fold.addColorStop(0.58, '#fcf3dc');
-  fold.addColorStop(0.59, '#998e79');
-  fold.addColorStop(0.63, '#e1dac6');
-  fold.addColorStop(1, '#eee4c9');
-  paper.fillStyle = fold;
-  paper.fillRect(0, 0, 512, 256);
-  paper.fillStyle = '#283957';
-  paper.font = '600 51px Caveat';
-  paper.fillText('4B   /   Marking unit 06', 45, 92);
-  const texture = new T.CanvasTexture(flap);
-  texture.colorSpace = T.SRGBColorSpace;
-  const face = new T.Mesh(
-    new T.PlaneGeometry(0.21, 0.104),
-    new T.MeshLambertMaterial({ map: texture, color: '#cfc8ba' }),
-  );
-  face.rotation.x = -Math.PI / 2;
-  face.rotation.z = Math.PI;
-  face.position.y = 0.0016;
-  letter.add(face);
-  letter.rotation.y = -0.065;
-  letter.visible = false;
-  letter.position.set(-1.01, 0.036, 3.911);
-  scene.add(letter);
-  const spillCanvas = document.createElement('canvas');
-  spillCanvas.width = 256;
-  spillCanvas.height = 256;
-  const spillCtx = spillCanvas.getContext('2d')!;
-  const spillData = spillCtx.createImageData(256, 256);
-  for (let i = 0; i < 256 * 256; i++) {
-    const d = Math.abs((i % 256) - 128) / 128;
-    const depth = Math.floor(i / 256) / 255;
-    spillData.data.set([255, 159, 61, 226 * depth ** 2 * Math.min(1, (1 - d) * 6)], i * 4);
-  }
-  spillCtx.putImageData(spillData, 0, 0);
-  const spill = new T.Mesh(
-    new T.PlaneGeometry(1.09, 1.35),
-    new T.MeshBasicMaterial({
-      map: new T.CanvasTexture(spillCanvas),
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    }),
-  );
-  spill.rotation.x = -Math.PI / 2;
-  spill.position.set(-1.007, 0.014, 3.664);
-  scene.add(spill);
-  const gap = new T.Mesh(
-    new T.PlaneGeometry(0.984, 0.018),
-    new T.MeshBasicMaterial({ color: 0xffc689, transparent: true, opacity: 0 }),
-  );
-  gap.rotation.y = Math.PI;
-  gap.position.set(-1.007, 0.009, 4.297);
-  scene.add(gap);
-  const hall = new T.PointLight(0xff9d55, 0, 1.6);
-  hall.position.set(-1.01, 0.052, 4.19);
-  scene.add(hall);
   state.actions.switch = {
     label: 'Turn room lights off',
     use() {
@@ -457,28 +380,10 @@ export async function play(view: HTMLElement, state: Controls) {
     },
   };
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let delivered = false,
-    elapsed = 0,
-    reply = false,
-    lightInHall = false,
-    lookDown = false;
-  let footfall = false;
-  let startedSlide = false;
   state.actions.door = {
     label: 'Knock',
     use() {
-      if (delivered && elapsed < 6.5) return;
-      if (!state.sealed || delivered) {
-        sound?.knock();
-        return;
-      }
-      delivered = true;
-      state.deliver();
-      lookDown = !reduceMotion;
-      elapsed = lookDown ? -0.82 : 0;
-      view.classList.add('delivering');
-      this.label = 'Knock';
-      this.read = true;
+      sound?.knock();
     },
   };
   let drawer = false,
@@ -542,7 +447,6 @@ export async function play(view: HTMLElement, state: Controls) {
     const dest = target.clone();
     dest.y = from.y;
     dest.lerp(from, Math.min(1, 0.79 / from.distanceTo(dest)));
-    if (id === 'door') dest.set(-1.01, from.y, 3.43);
     for (let i = 1; i <= 16; i++) {
       const p = from.clone().lerp(dest, i / 16);
       if (!clear(p.x, p.z)) {
@@ -560,10 +464,7 @@ export async function play(view: HTMLElement, state: Controls) {
       pitch,
       duration: Math.max(0.35, dest.distanceTo(from) / 1.32),
       turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
-      tilt:
-        (id === 'door'
-          ? -0.53
-          : Math.atan2(target.y - dest.y, Math.hypot(target.x - dest.x, target.z - dest.z))) - pitch,
+      tilt: Math.atan2(target.y - dest.y, Math.hypot(target.x - dest.x, target.z - dest.z)) - pitch,
     });
     cursor.set(0, 0);
   }
@@ -618,7 +519,6 @@ export async function play(view: HTMLElement, state: Controls) {
       .intersectObjects(blockers, false)
       .find(
         (h) =>
-          (h.object.name !== 'paper3' || !state.sealed) &&
           (h.object.name !== 'adapter' || !state.hasAdapter) &&
           (h.object.name !== 'drive' || !state.hasDrive),
       );
@@ -648,40 +548,36 @@ export async function play(view: HTMLElement, state: Controls) {
     help.setAttribute('aria-expanded', 'false');
     instructions.hidden = true;
     if (id && state.actions[id]) {
-      if (!reduceMotion && id === 'door' && state.sealed && !delivered) {
-        approachItem(id, new T.Vector3(-1.01, 0.024, 4.3));
-      } else {
-        if (id === 'adapter' || id === 'drive') {
-          inspect(id, () => {
-            if (!reduceMotion && hit.distance > 1.46) approachItem(id, hit.point);
-            else state.actions[id]!.use();
-          });
-        } else state.actions[id].use();
-        const opened = document.querySelector<HTMLDialogElement>('dialog[open]');
-        if (opened && locked()) {
-          document.exitPointerLock();
-          opened.addEventListener(
-            'close',
-            () => {
-              if (document.hasFocus() && !modal()) mouseLook();
+      if (id === 'adapter' || id === 'drive') {
+        inspect(id, () => {
+          if (!reduceMotion && hit.distance > 1.46) approachItem(id, hit.point);
+          else state.actions[id]!.use();
+        });
+      } else state.actions[id].use();
+      const opened = document.querySelector<HTMLDialogElement>('dialog[open]');
+      if (opened && locked()) {
+        document.exitPointerLock();
+        opened.addEventListener(
+          'close',
+          () => {
+            if (document.hasFocus() && !modal()) mouseLook();
+          },
+          { once: true },
+        );
+      }
+      if (opened && !reduceMotion) {
+        const x = cursor.x * innerWidth * 0.42,
+          y = -cursor.y * innerHeight * 0.42;
+        opened.animate(
+          [
+            {
+              opacity: 0.32,
+              transform: `translate(${x}px,${y}px) perspective(840px) rotateX(${Math.max(0, -cursor.y) * 52}deg) scale(.22)`,
             },
-            { once: true },
-          );
-        }
-        if (opened && !reduceMotion) {
-          const x = cursor.x * innerWidth * 0.42,
-            y = -cursor.y * innerHeight * 0.42;
-          opened.animate(
-            [
-              {
-                opacity: 0.32,
-                transform: `translate(${x}px,${y}px) perspective(840px) rotateX(${Math.max(0, -cursor.y) * 52}deg) scale(.22)`,
-              },
-              { opacity: 1, transform: 'none' },
-            ],
-            { duration: 280, easing: 'cubic-bezier(.16,.76,.32,1)' },
-          );
-        }
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(.16,.76,.32,1)' },
+        );
       }
     }
   }
@@ -720,7 +616,6 @@ export async function play(view: HTMLElement, state: Controls) {
     if (['w', 'a', 's', 'd', 'arrowright', 'arrowleft', 'arrowup', 'arrowdown'].includes(k)) {
       e.preventDefault();
       approach.id = '';
-      lookDown = false;
       pressed.add(k);
       cursor.set(0, 0);
       instructions.hidden = true;
@@ -751,7 +646,6 @@ export async function play(view: HTMLElement, state: Controls) {
   document.addEventListener('mousemove', (e) => {
     if (!locked() || modal() || (!e.movementX && !e.movementY)) return;
     approach.id = '';
-    lookDown = false;
     yaw -= e.movementX * 0.0026;
     pitch -= e.movementY * 0.0026;
     cursor.set(0, 0);
@@ -780,7 +674,6 @@ export async function play(view: HTMLElement, state: Controls) {
       drag.x = e.clientX;
       drag.y = e.clientY;
       approach.id = '';
-      lookDown = false;
       yaw += dx * 0.004;
       pitch += dy * 0.004;
       cursor.set(0, 0);
@@ -805,7 +698,6 @@ export async function play(view: HTMLElement, state: Controls) {
   };
   function joystick(e: PointerEvent) {
     approach.id = '';
-    lookDown = false;
     const r = pad.getBoundingClientRect();
     stick
       .set(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1)
@@ -847,8 +739,7 @@ export async function play(view: HTMLElement, state: Controls) {
       Math.hypot(x + 0.99, z - 1.36) > 0.55
     );
   }
-  let prev = performance.now(),
-    kneel = 0;
+  let prev = performance.now();
   function frame(now: number) {
     const dt = Math.min(0.06, (now - prev) / 1000);
     prev = now;
@@ -860,15 +751,6 @@ export async function play(view: HTMLElement, state: Controls) {
     const k = (s: string) => Number(pressed.has(s));
     yaw += dt * 1.72 * (k('arrowleft') - k('arrowright'));
     pitch = T.MathUtils.clamp(pitch + dt * 1.45 * (k('arrowup') - k('arrowdown')), -1.38, 1.25);
-    if (lookDown && elapsed < 0) {
-      const blend = 1 - Math.exp(-dt * 5.7);
-      const z = camera.position.z;
-      const desired = Math.atan2(camera.position.x + 1.01, z - 4.18);
-      const delta = desired - yaw;
-      yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * blend;
-      pitch += (-Math.atan2(0.62, Math.hypot(camera.position.x + 1.01, 4.18 - z)) - pitch) * blend;
-    }
-
     const move = new T.Vector2(k('d') - k('a') + stick.x, k('s') - k('w') + stick.y).clampLength(0, 1);
     move.rotateAround(new T.Vector2(), -yaw).multiplyScalar(dt * 1.57);
     const pos = camera.position;
@@ -893,8 +775,7 @@ export async function play(view: HTMLElement, state: Controls) {
     walk += Math.hypot(pos.x - oldX, pos.z - oldZ);
     if (Math.floor(walk / 0.59) > previousStep)
       sound?.step(pos.x > -1.1 && pos.x < 1.3 && pos.z > 0.88 && pos.z < 3.86);
-    kneel = T.MathUtils.damp(kneel, lookDown && elapsed < 6.7 ? 1 : 0, 6, dt);
-    pos.y = reduceMotion ? 1.51 : 1.51 - 0.89 * kneel + 0.009 * Math.sin((walk * Math.PI) / 0.59);
+    pos.y = reduceMotion ? 1.51 : 1.51 + 0.009 * Math.sin((walk * Math.PI) / 0.59);
     sound?.move(pos.x, pos.z, yaw);
     camera.updateMatrixWorld();
     extend = T.MathUtils.damp(extend, drawer ? 0.403 : 0, 11, dt);
@@ -902,48 +783,10 @@ export async function play(view: HTMLElement, state: Controls) {
       obj.position.z = extend;
       obj.updateMatrixWorld();
     }
-    if (delivered) {
-      elapsed += dt;
-      if (elapsed >= 7.32 && elapsed - dt < 7.32) view.classList.remove('delivering');
-      if (elapsed >= 0 && !startedSlide) {
-        letter.visible = true;
-        startedSlide = true;
-        sound?.scrape();
-      }
-      if (!footfall && elapsed > 1.82) {
-        footfall = true;
-        sound?.step(false);
-      }
-      // The leading edge disappears first. Leave the trailing edge still for a beat.
-      const slide = T.MathUtils.smoothstep(elapsed, 0, 0.94);
-      letter.position.z = 3.655 + 0.633 * slide + 0.243 * T.MathUtils.smoothstep(elapsed, 3.24, 3.78);
-      letter.position.x = -1.01 - 0.132 * (1 - slide);
-      letter.rotation.y = -0.034 - 0.11 * (1 - slide);
-      letter.position.y = Math.max(0.006, 0.144 - elapsed * 0.31);
-      if (!lightInHall && elapsed > 2.45) {
-        lightInHall = true;
-        sound?.click();
-      }
-      if (!reply && elapsed > 3.18) {
-        reply = true;
-        sound?.scrape();
-      }
-      if (elapsed > 3.8) letter.visible = false;
-      if (elapsed > 5.28 && elapsed - dt <= 5.28) sound?.knock(true);
-      const light = T.MathUtils.smoothstep(elapsed, 2.44, 2.68);
-      const occlusion =
-        T.MathUtils.smoothstep(elapsed, 2.77, 3.14) - T.MathUtils.smoothstep(elapsed, 3.8, 4.44);
-      hall.position.x = -1.01 - 0.174 * occlusion;
-      hall.intensity = light * (0.092 - 0.078 * occlusion);
-      gap.material.opacity = light;
-      spill.material.opacity =
-        light * (0.48 - 0.31 * occlusion + 0.38 * T.MathUtils.smoothstep(elapsed, 3.8, 4.7));
-    }
     const power = T.MathUtils.damp(circuit.value, mains ? 1 : 0, 35, dt);
     circuit.value = power;
     flare.material.opacity = power;
     for (const bulb of bulbs) bulb.emissiveIntensity = power;
-    register.update(dt, power, reduceMotion);
     updateLift(dt);
     selected = approach.id || pick()?.object.name || '';
     const scanStrength = T.MathUtils.smoothstep(scanTime - now, 0, 650);
@@ -960,16 +803,14 @@ export async function play(view: HTMLElement, state: Controls) {
     )
       timeout = 0;
     const caption =
-      delivered && elapsed < 8.5
+      help.getAttribute('aria-expanded') === 'true' && !instructions.hidden
         ? ''
-        : help.getAttribute('aria-expanded') === 'true' && !instructions.hidden
-          ? ''
-          : now < timeout
-            ? notice
-            : (state.actions[selected]?.label ?? '');
+        : now < timeout
+          ? notice
+          : (state.actions[selected]?.label ?? '');
     if (hint.textContent !== caption) hint.textContent = caption;
     for (const [id, meshes] of Object.entries(targets)) {
-      const hot = id === selected && !(delivered && elapsed < 8.5);
+      const hot = id === selected;
       const intensity = hot
         ? id === 'door'
           ? 0.024
@@ -980,7 +821,6 @@ export async function play(view: HTMLElement, state: Controls) {
             ? 0.13 + 0.07 * Math.sin(now * 0.003)
             : 0.004 + 0.004 * Math.sin(now * 0.002);
       for (const m of meshes) {
-        if (id === 'paper3') m.visible = !state.sealed;
         if (m.material.emissiveMap) continue;
         if (id === 'drive' && state.hasDrive) {
           m.material.emissive.set(0);

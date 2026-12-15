@@ -19,9 +19,9 @@ export const files: File[] = [
     name: 'Wall calendar',
     sheets: [
       {
-        title: 'The class of 1999',
+        title: 'December 2026',
         body: '',
-        note: '4B — who’s replied?\n\nLetters in the red notebook.\nRecordings on the drive by the door.\n\nCount each person once!\n\nCharger’s in the top drawer.',
+        note: 'Tues 15th　10.15\nRoom 208\n\nBastani — 25 copies\nPractice + exam scores on separate sheets\n\nBring HDMI adapter!',
       },
     ],
   },
@@ -29,9 +29,9 @@ export const files: File[] = [
     name: 'Class photograph',
     sheets: [
       {
-        title: 'Class 4B with their teacher beneath the Polish eagle',
+        title: 'Schoolchildren with their teacher beneath the Polish eagle',
         print: 'class',
-        body: 'September 1999　 /　 4B',
+        body: 'Warszawa, September 1999',
         note: 'Dad took this on my first day. I was more afraid of them than they were of me.　 M.',
       },
       {
@@ -96,7 +96,7 @@ export const files: File[] = [
         body: 'Of 74 education systems with comparable reading data, 56 recorded a statistically significant drop. Just five improved. Across the 35 comparable OECD countries in this analysis, fifteen-year-olds lost 25 points on average over seven years.',
         cite: 'OECD · PISA 2025 Results · Vol. I, Annex A1',
         url: 'https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report/trends-in-reading-scores-over-three-pisa-cycles-2018-2025_3fb6c775.html',
-        note: 'I found the 1999 class register today. I remember every name.',
+        note: 'Were the same countries in both rounds?',
       },
     ],
   },
@@ -104,10 +104,9 @@ export const files: File[] = [
     name: 'Red exercise book',
     sheets: [
       {
-        title: 'Four letters',
-        metric: 'Class 4B　 /　 December 2026',
-        body: '',
-        note: 'Check the backup drive for voice replies before signing the register at the calendar.',
+        title: 'Seminar notes',
+        body: '15 XII　 Maths seminar\n\nMonday, second group. Everyone got it right. Then Kasia pointed out I’d left the solution on the other board.',
+        note: 'Next time, change the numbers. Ask them to explain the first step before I touch the chalk.',
       },
       {
         title: 'Leave it at the door',
@@ -127,7 +126,7 @@ export const files: File[] = [
           ['GPT Tutor', 127, '+127%'],
         ],
         body: 'In a randomised trial at a Turkish high school, one group practised with notes and a textbook. A second could also ask GPT-4 for answers. A third got a version designed with teachers to guide the pupil through the steps. Both groups with AI did better during practice.',
-        note: '“Without help” is beside the laptop.',
+        note: 'Keep the two groups separate. Who got hints and who got answers?',
       },
       {
         title: 'A patient tutor',
@@ -152,7 +151,7 @@ export const files: File[] = [
           ['Exam', -17, '−17%'],
         ],
         body: 'After practising maths, pupils in a Turkish high school sat an exam without any aids. Those who practised with ordinary GPT-4 scored 17% below the control group. The guided tutor group showed no statistically significant exam difference from controls.',
-        note: '4B — what can you still do from memory?',
+        note: 'What would happen if they sat the same exam a month later?',
       },
       {
         title: 'The reading list',
@@ -252,7 +251,7 @@ export const files: File[] = [
         body: 'The UN estimates how many births a woman would have over a lifetime if each age’s fertility rate stayed at that year’s level. This global measure combines very different local trajectories. It cannot say how many children any one generation will actually have.',
         cite: 'UN DESA · World Population Prospects · 2024',
         url: 'https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2024_wpp_2024_advance_unedited_0.pdf#page=11',
-        note: 'I kept the seating plans. Could we trace the missing names?',
+        note: 'Plot age at first birth alongside this.',
       },
     ],
   },
@@ -263,7 +262,7 @@ export const files: File[] = [
         title: 'Spare keys',
         metric: 'For Ania　 /　 14 December',
         body: 'I left your set with the neighbours. Ring upstairs if you get in before me. Dinner’s in the fridge.',
-        note: 'The bell’s still broken. Two quick knocks, a pause, then one. I’ll know it’s you.\nM.',
+        note: 'Leave the soup out for me. I’ll be home after the seminar.\nM.',
       },
     ],
   },

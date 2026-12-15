@@ -1,12 +1,12 @@
-import { transcripts } from './inquiry';
+import { files } from './papers';
 import type { Controls } from './game';
 import { gameLog } from './library';
 
 const notes = [
   [
-    'Tutorials',
+    'Maths',
     'After the hint',
-    'In the puzzle game, log the first move after a hint. Then give them the same puzzle rotated ninety degrees. Can they still see it?',
+    'When I show the practice results, everyone asks which tutor the school should buy. I’ll try showing the exam results first on Tuesday.',
   ],
   [
     'Seminar',
@@ -16,12 +16,12 @@ const notes = [
   [
     'Translation',
     'Who did the work?',
-    '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the puzzle, which answer does the translation invite?',
+    '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the problem, which answer does the translation invite?',
   ],
   [
-    'Archive',
-    'Class of 1999',
-    'Dad took the group photo in my first year teaching. The university drive lost the interviews last spring. I still have the backup at home, beside the album.',
+    'Climate',
+    'One warm year',
+    'Put the Warsaw station readings next to the global series. Keep the baselines visible. How much does the picture change if I start the graph in the year they were born?',
   ],
 ];
 
@@ -41,7 +41,14 @@ export function installDevices(room: HTMLElement, state: Controls) {
       panel.className = 'electronics ' + (phone ? 'phone' : 'laptop') + (plugged ? ' live' : '');
       const [name, title, text] = notes[selected] ?? [];
       const tabs = [...notes.map(([label]) => label), 'Games', ...(mounted ? ['Backup'] : [])];
-      const backup = transcripts();
+      const backup = `<section class="draft game-log"><small>Reading list · December 2026</small>${files
+        .flatMap((file) => file.sheets)
+        .filter((s) => s.url)
+        .map(
+          (s) =>
+            `<details><summary>${s.metric}</summary><p>${s.body}</p><a href="${s.url}" target="_blank" rel="noopener">${s.cite}</a></details>`,
+        )
+        .join('')}</section>`;
       const desktop = `<section class="desktop">
         <h2>Marta Wrona &nbsp; / &nbsp; Local drafts</h2>
         <nav>${tabs.map((label, i) => `<button aria-pressed="${i === selected}">${label}</button>`).join('')}</nav>
@@ -54,7 +61,7 @@ export function installDevices(room: HTMLElement, state: Controls) {
         <h1>${title}</h1><p>${text}</p></section>`
         }
         <small>University drive unavailable · Battery not detected</small>
-        ${mounted ? '' : state.hasDrive ? '<button class="mount">Connect backup drive →</button>' : '<small>Backup drive missing. Check the low cabinet by the door.</small>'}
+        ${mounted ? '' : state.hasDrive ? '<button class="mount">Connect backup drive →</button>' : '<small>No external drive</small>'}
       </section>`;
       const handset = awake
         ? `<section class="lockscreen">
@@ -98,9 +105,7 @@ export function installDevices(room: HTMLElement, state: Controls) {
       if (mount)
         mount.onclick = () => {
           mounted = true;
-          state.backup = true;
           state.mount();
-          state.update();
           selected = notes.length + 1;
           inspect();
         };
