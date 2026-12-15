@@ -190,7 +190,27 @@ async function mobile() {
   await p.close();
   console.log('Touch controls, interrupted register and portrait delivery passed');
 }
+async function camera() {
+  const page = await start();
+  // Start each turn slowly. Discarding the movements before the drag
+  // threshold would add enough drift to miss the switch after three turns.
+  for (const distance of [191, 280, 279]) {
+    await page.mouse.move(900, 315);
+    await page.mouse.down();
+    for (let i = 1; i <= 6; i++) await page.mouse.move(900 - i, 315);
+    await page.mouse.move(900 - distance, 315, { steps: 10 });
+    await page.mouse.up();
+  }
+  await page.waitForFunction(() => document.querySelector('.hint').textContent === 'Turn room lights off');
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => document.querySelector('.hint').textContent === 'Turn room lights on');
+  await page.keyboard.press('f');
+  assert.equal(await page.locator('.light').getAttribute('aria-pressed'), 'true');
+  await page.close();
+  console.log('Slow turns, keyboard use and inspection light passed');
+}
 try {
+  await camera();
   await desktop(true);
   await mobile();
   await desktop(false);

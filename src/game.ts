@@ -107,7 +107,7 @@ export async function play(view: HTMLElement, state: Controls) {
         '#include <color_vertex>','#include <color_vertex>\n vRoom=(modelMatrix*vec4(position,1.)).xyz; vBaked=daylight+lampColor*circuit; vSurface=position.xy+position.z*vec2(.31,.77);');
       // Baked irradiance modulates indirect light only. The flashlight has its own shadows.
       shader.fragmentShader=reflectionShader+'varying vec3 vBaked; varying vec2 vSurface; uniform sampler2D wear;\n'+shader.fragmentShader.replace(
-        '#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vBaked;');
+        '#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vBaked; reflectedLight.directDiffuse /= 1.+1.35*reflectedLight.directDiffuse;');
       shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
         float abrasion = texture2D(wear,vSurface*1.6).r;
         float flecks = texture2D(wear,vSurface*5.7).r;
@@ -402,9 +402,11 @@ export async function play(view: HTMLElement, state: Controls) {
   }
   scan.onclick=illuminate;
   function lightSwitch(){
-    sound?.click();beam.visible=!beam.visible; message(beam.visible?'Inspection light on':'Inspection light off');
+    sound?.click();beam.visible=!beam.visible;
+    lightButton.setAttribute('aria-pressed',String(beam.visible));
   }
-  view.querySelector<HTMLButtonElement>('.light')!.onclick=lightSwitch;
+  const lightButton=view.querySelector<HTMLButtonElement>('.light')!;
+  lightButton.onclick=lightSwitch;
   function modal(){return !!document.querySelector('dialog[open]')}
   window.addEventListener('keydown',e=>{
     if(modal()||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -431,9 +433,10 @@ export async function play(view: HTMLElement, state: Controls) {
     if(!drag){at(e);return}
     if(drag.id!==e.pointerId)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    drag.x=e.clientX;drag.y=e.clientY;
-    drag.amount+=Math.abs(dx)+Math.abs(dy);
+    // Measure the initial drag from pointer-down, even for many subpixel events.
+    if(drag.amount<=5)drag.amount=Math.hypot(dx,dy);
     if(drag.amount>5){
+      drag.x=e.clientX;drag.y=e.clientY;
       approach.id='';lookDown=false;yaw-=dx*.004;pitch-=dy*.004;
       cursor.set(0,0);instructions.hidden=true;
     }
@@ -544,10 +547,11 @@ export async function play(view: HTMLElement, state: Controls) {
     updateLift(dt);
     selected=approach.id||pick()?.object.name||'';
     const scanStrength=T.MathUtils.smoothstep(scanTime-now,0,650);
-    scan.setAttribute('aria-pressed',String(scanStrength>0));
+    if(scan.getAttribute('aria-pressed')!==String(scanStrength>0))scan.setAttribute('aria-pressed',String(scanStrength>0));
     canvas.style.cursor=drag?'grabbing':selected?'pointer':'grab';
     if(!lifted&&now<timeout&&selected&&selected!=='drawer'&&selected!=='adapter'&&selected!=='door')timeout=0;
-    hint.textContent=delivered&&elapsed<8.5?'':help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
+    const caption=delivered&&elapsed<8.5?'':help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
+    if(hint.textContent!==caption)hint.textContent=caption;
     for(const [id,meshes] of Object.entries(targets)){
       const hot=id===selected&&!(delivered&&elapsed<8.5);
       const intensity=hot?(id==='door'?.024:.115):state.actions[id]?.read?0:id==='drive'||id==='adapter'?.13+.07*Math.sin(now*.003):.004+.004*Math.sin(now*.002);

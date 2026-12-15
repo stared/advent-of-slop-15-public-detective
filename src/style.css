@@ -317,7 +317,7 @@ article {background-image:url('./grain.svg'),linear-gradient(110deg,#544f4912,#f
 .audio {position:absolute;z-index:1;right:114px;bottom:18px;border:1px solid #fff2;background:#090e10ab;backdrop-filter:blur(6px);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .audio[aria-pressed=false] .silent,.audio[aria-pressed=true] .waves{display:none}
 .scan {position:absolute;z-index:1;right:162px;bottom:18px;border:1px solid #fff2;background:#090e10ab;backdrop-filter:blur(6px);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
-.scan[aria-pressed=true]{color:#ffcb78;border-color:#ffc882}
+.light[aria-pressed=true],.scan[aria-pressed=true]{color:#ffcb78;border-color:#ffc882}
 @media (max-width:970px) and (pointer:fine) {
   .instructions {bottom:72px}
 }
