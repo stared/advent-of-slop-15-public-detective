@@ -20,12 +20,11 @@ export const letters = [
 const voiceIds = new Set<string>(voices.map(([id]) => id));
 
 export function transcripts() {
-  return `<section class="draft game-log">
-    <small>BACKUP / 4B / December 2026</small>
+  return `<section class="draft game-log archive">
+    <small>4B · December 2026　 /　 Letters in the red book. Register under the calendar.</small>
     <h1>Voice replies</h1>
     <p>What can you still do from memory?</p>
-    ${voices.map(([id, name, reply]) => `<details><summary><time>4B–${id}</time>${name} · transcript</summary><p>${reply}</p></details>`).join('')}
-    <small>Letters in the red book. Return the register to the calendar.</small>
+    <div class="recordings">${voices.map(([id, name, reply]) => `<details><summary><time>4B–${id}</time>${name} · transcript</summary><p>${reply}</p></details>`).join('')}</div>
   </section>`;
 }
 

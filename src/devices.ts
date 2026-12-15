@@ -62,6 +62,11 @@ export function installDevices(room: HTMLElement,state: Controls) {
         if (plugged && !matchMedia('(prefers-reduced-motion: reduce)').matches)
           panel.querySelector('.desktop,.battery')!.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:1100});
       };
+      panel.querySelectorAll('details').forEach(detail=>{
+        detail.ontoggle=()=>{
+          if(detail.open)detail.scrollIntoView({block:'nearest'});
+        };
+      });
       const mount=panel.querySelector<HTMLButtonElement>('.mount');
       if(mount)mount.onclick=()=>{
         mounted=true;state.backup=true;state.mount();state.update();selected=notes.length+1;inspect();
