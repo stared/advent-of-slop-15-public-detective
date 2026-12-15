@@ -268,11 +268,13 @@ export const files: File[] = [
   },
   {
     name: 'Inside pocket',
-    sheets: [{
-      title: 'Spare keys',
-      metric: 'For Ania　 /　 14 December',
-      body: 'I left your set with the neighbours. Ring upstairs if you get in before me. Dinner’s in the fridge.',
-      note: 'The bell’s still broken. Two quick knocks, a pause, then one. I’ll know it’s you.\nM.',
-    }],
+    sheets: [
+      {
+        title: 'Spare keys',
+        metric: 'For Ania　 /　 14 December',
+        body: 'I left your set with the neighbours. Ring upstairs if you get in before me. Dinner’s in the fridge.',
+        note: 'The bell’s still broken. Two quick knocks, a pause, then one. I’ll know it’s you.\nM.',
+      },
+    ],
   },
 ];

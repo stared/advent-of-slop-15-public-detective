@@ -1,22 +1,38 @@
 import { transcripts } from './inquiry';
-import type {Controls} from './game';
+import type { Controls } from './game';
 import { gameLog } from './library';
 
 const notes = [
-  ['Tutorials', 'After the hint', 'In the puzzle game, log the first move after a hint. Then give them the same puzzle rotated ninety degrees. Can they still see it?'],
-  ['Seminar', 'The pendulum', 'Ask everyone to draw the path before we run the simulation. Give half the group the AI explanation first. Keep both drawings.'],
-  ['Translation', 'Who did the work?', '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the puzzle, which answer does the translation invite?'],
-  ['Archive', 'Class of 1999', 'Dad took the group photo in my first year teaching. The university drive lost the interviews last spring. I still have the backup at home, beside the album.'],
+  [
+    'Tutorials',
+    'After the hint',
+    'In the puzzle game, log the first move after a hint. Then give them the same puzzle rotated ninety degrees. Can they still see it?',
+  ],
+  [
+    'Seminar',
+    'The pendulum',
+    'Ask everyone to draw the path before we run the simulation. Give half the group the AI explanation first. Keep both drawings.',
+  ],
+  [
+    'Translation',
+    'Who did the work?',
+    '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the puzzle, which answer does the translation invite?',
+  ],
+  [
+    'Archive',
+    'Class of 1999',
+    'Dad took the group photo in my first year teaching. The university drive lost the interviews last spring. I still have the backup at home, beside the album.',
+  ],
 ];
 
-export function installDevices(room: HTMLElement,state: Controls) {
+export function installDevices(room: HTMLElement, state: Controls) {
   const panel = document.createElement('dialog');
   panel.className = 'electronics';
   panel.setAttribute('aria-label', 'Device inspection');
   room.after(panel);
-  for (const kind of ['Phone','Laptop']) {
-    const phone=kind==='Phone';
-    const id=kind.toLowerCase();
+  for (const kind of ['Phone', 'Laptop']) {
+    const phone = kind === 'Phone';
+    const id = kind.toLowerCase();
     let plugged = false;
     let selected = 0;
     let awake = false;
@@ -25,12 +41,18 @@ export function installDevices(room: HTMLElement,state: Controls) {
       panel.className = 'electronics ' + (phone ? 'phone' : 'laptop') + (plugged ? ' live' : '');
       const [name, title, text] = notes[selected] ?? [];
       const tabs = [...notes.map(([label]) => label), 'Games', ...(mounted ? ['Backup'] : [])];
-      const backup=transcripts();
+      const backup = transcripts();
       const desktop = `<section class="desktop">
         <h2>Marta Wrona &nbsp; / &nbsp; Local drafts</h2>
         <nav>${tabs.map((label, i) => `<button aria-pressed="${i === selected}">${label}</button>`).join('')}</nav>
-        ${selected > notes.length ? backup : selected === notes.length ? gameLog() : `<section class="draft"><small>December 2026 &nbsp; / &nbsp; ${name}</small>
-        <h1>${title}</h1><p>${text}</p></section>`}
+        ${
+          selected > notes.length
+            ? backup
+            : selected === notes.length
+              ? gameLog()
+              : `<section class="draft"><small>December 2026 &nbsp; / &nbsp; ${name}</small>
+        <h1>${title}</h1><p>${text}</p></section>`
+        }
         <small>University drive unavailable · Battery not detected</small>
         ${mounted ? '' : state.hasDrive ? '<button class="mount">Connect backup drive →</button>' : '<small>Backup drive missing. Check the low cabinet by the door.</small>'}
       </section>`;
@@ -44,49 +66,71 @@ export function installDevices(room: HTMLElement,state: Controls) {
           </section>`
         : `<section class="battery"><i></i><strong>0%</strong>Battery not charging<button class="wake">Wake phone</button></section>`;
       panel.innerHTML = `<section class="hardware">
-        <header>${kind} · ${plugged ? phone ? 'USB power' : 'AC power · Offline' : 'Disconnected'}
+        <header>${kind} · ${plugged ? (phone ? 'USB power' : 'AC power · Offline') : 'Disconnected'}
           <button aria-label="Return to room" class="return">×</button></header>
-        ${plugged ? phone ? handset : desktop : '<section class="dark"></section>'}
+        ${plugged ? (phone ? handset : desktop) : '<section class="dark"></section>'}
         <footer><button class="connect">${plugged ? 'Unplug' : phone ? 'Connect USB cable' : state.hasAdapter ? 'Connect charger & start' : 'Find charger in desk drawer'}</button>
         <button class="leave">Put down</button></footer>
       </section>`;
-      panel.querySelectorAll<HTMLButtonElement>('.return, .leave').forEach(b => b.onclick = () => panel.close());
+      panel
+        .querySelectorAll<HTMLButtonElement>('.return, .leave')
+        .forEach((b) => (b.onclick = () => panel.close()));
       panel.querySelector<HTMLButtonElement>('.connect')!.onclick = () => {
-        if(!phone&&!state.hasAdapter){panel.close();return;}
+        if (!phone && !state.hasAdapter) {
+          panel.close();
+          return;
+        }
         plugged = !plugged;
         awake = false;
-        state.supply(id,plugged);
-        state.actions[id]!.read=plugged;
+        state.supply(id, plugged);
+        state.actions[id]!.read = plugged;
         inspect();
         panel.querySelector<HTMLButtonElement>('.connect')!.focus();
         if (plugged && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-          panel.querySelector('.desktop,.battery')!.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:1100});
+          panel
+            .querySelector('.desktop,.battery')!
+            .animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 1100 });
       };
-      panel.querySelectorAll('details').forEach(detail=>{
-        detail.ontoggle=()=>{
-          if(detail.open)detail.scrollIntoView({block:'nearest'});
+      panel.querySelectorAll('details').forEach((detail) => {
+        detail.ontoggle = () => {
+          if (detail.open) detail.scrollIntoView({ block: 'nearest' });
         };
       });
-      const mount=panel.querySelector<HTMLButtonElement>('.mount');
-      if(mount)mount.onclick=()=>{
-        mounted=true;state.backup=true;state.mount();state.update();selected=notes.length+1;inspect();
-      };
+      const mount = panel.querySelector<HTMLButtonElement>('.mount');
+      if (mount)
+        mount.onclick = () => {
+          mounted = true;
+          state.backup = true;
+          state.mount();
+          state.update();
+          selected = notes.length + 1;
+          inspect();
+        };
       const wake = panel.querySelector<HTMLButtonElement>('.wake');
-      if (wake) wake.onclick = () => {
-        awake = true;
-        inspect();
-        panel.querySelector<HTMLButtonElement>('.leave')!.focus();
-      };
-      panel.querySelectorAll<HTMLButtonElement>('nav button').forEach((tab, i) => tab.onclick = () => {
-        selected = i;
-        inspect();
-        panel.querySelector<HTMLButtonElement>('[aria-pressed=true]')!.focus();
-      });
+      if (wake)
+        wake.onclick = () => {
+          awake = true;
+          inspect();
+          panel.querySelector<HTMLButtonElement>('.leave')!.focus();
+        };
+      panel.querySelectorAll<HTMLButtonElement>('nav button').forEach(
+        (tab, i) =>
+          (tab.onclick = () => {
+            selected = i;
+            inspect();
+            panel.querySelector<HTMLButtonElement>('[aria-pressed=true]')!.focus();
+          }),
+      );
     }
-    state.actions[id]={label:kind,use:()=>{
-      inspect();
-      panel.showModal();
-    }};
+    state.actions[id] = {
+      label: kind,
+      use: () => {
+        inspect();
+        panel.showModal();
+      },
+    };
   }
-  panel.onclick = e => { if (e.target === panel) panel.close(); };
+  panel.onclick = (e) => {
+    if (e.target === panel) panel.close();
+  };
 }

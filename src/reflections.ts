@@ -1,10 +1,21 @@
 // Intersect the reflected view ray with the two windows and the area lights.
 // This adds moving highlights to the static irradiance bake. It is not a
 // second geometry pass and doesn't need a full-resolution reflection buffer.
-export const finishes: Record<string,number> = {
-  computer:1, phoneScreen:1, mug:.76, label:.43, solid:.28, oak:.24,
-  floor:.2, leather:.14, keys:.12, class:.28, family:.28, trip:.22, peaks:.22
-}
+export const finishes: Record<string, number> = {
+  computer: 1,
+  phoneScreen: 1,
+  mug: 0.76,
+  label: 0.43,
+  solid: 0.28,
+  oak: 0.24,
+  floor: 0.2,
+  leather: 0.14,
+  keys: 0.12,
+  class: 0.28,
+  family: 0.28,
+  trip: 0.22,
+  peaks: 0.22,
+};
 
 export const reflectionShader = /* glsl */ `
   uniform float polish, circuit;
@@ -43,4 +54,4 @@ export const reflectionShader = /* glsl */ `
     vec3 tint=vec3(.11,.18,.27)*daylight + circuit*vec3(.89,.46,.17)*warm;
     return tint * polish * (.36+edge) * (1.-.7*grime);
   }
-`
+`;
