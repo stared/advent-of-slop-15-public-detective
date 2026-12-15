@@ -1,3 +1,4 @@
+import {beginAudio, sound} from './sound';
 import '@fontsource/oswald/latin-600.css';
 import '@fontsource/caveat/latin-600.css';
 import './style.css';
@@ -11,8 +12,11 @@ import { investigation, postcards } from './inquiry';
 app.innerHTML = `<section class="view">
   <div class="hint" role="status"></div>
   <div class="instructions"><b>WASD</b> walk　 <b>Drag</b> look　 <b>Click</b> inspect　 <b>F</b> light</div>
-  <button class="help" aria-label="Controls">?</button>
+  <button class="help" aria-expanded="false" aria-label="Controls">?</button>
   <button class="light" aria-label="Inspection light"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h14v4l-4 5v9H9v-9L5 7zM5 7h14m-7 6v3"/></svg></button>
+  <button class="audio" aria-label="Mute room sound" aria-pressed="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 10h4l5-4v12l-5-4H4z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg>
+  </button>
   <div class="pad"></div>
 </section>
 <dialog aria-label="Papers"><article></article></dialog>`;
@@ -26,27 +30,14 @@ const seen = new Set<Sheet>();
 
 let current = 0,
   page = 0;
-let audio: AudioContext | undefined;
-function rustle() {
-  if (!window.AudioContext) return;
-  audio ??= new AudioContext();
-  const ctx = audio,
-    t = ctx.currentTime;
-  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.32, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++)
-    data[i] = (Math.random() - 0.5) * Math.sin((i / data.length) * Math.PI) ** 2;
-  const noise = ctx.createBufferSource(),
-    filter = ctx.createBiquadFilter(),
-    volume = ctx.createGain();
-  noise.buffer = buffer;
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(460, t);
-  filter.frequency.exponentialRampToValueAtTime(3500, t + 0.21);
-  volume.gain.value = 0.18;
-  noise.connect(filter).connect(volume).connect(ctx.destination);
-  noise.start();
-}
+document.addEventListener('pointerdown',beginAudio,{capture:true,once:true});
+document.addEventListener('keydown',beginAudio,{capture:true,once:true});
+const audioButton=view.querySelector<HTMLButtonElement>('.audio')!;
+audioButton.onclick=()=>{
+  const muted=sound?.toggle();
+  audioButton.setAttribute('aria-pressed',String(muted));
+  audioButton.setAttribute('aria-label',muted?'Enable room sound':'Mute room sound');
+};
 files.forEach((file,i)=>state.actions['paper'+i]={label:file.name,use:()=>openFile(i)});
 installDevices(view,state);
 installShelf(view,state);
@@ -79,7 +70,7 @@ function chart(rows: NonNullable<Sheet['rows']>) {
     .join('');
 }
 function show() {
-  rustle();
+  sound?.paper();
   const file = files[current]!,
     sheet = file.sheets[page];
   if (sheet) seen.add(sheet);
@@ -112,7 +103,7 @@ function show() {
   article.querySelector<HTMLButtonElement>('#next')!.onclick=()=>{
     if(test&&!state.sealed){
       if(!story.answer.trim()){field?.focus();return}
-      state.sealed=true;show();
+      state.sealed=true;sound?.paper(true);show();
     }else if(page===length-1)dialog.close();
     else {page++;show()}
   };
@@ -123,7 +114,7 @@ function show() {
 }
 dialog.onclose = () => {
 
-  rustle();
+  sound?.paper();
 };
 dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close();

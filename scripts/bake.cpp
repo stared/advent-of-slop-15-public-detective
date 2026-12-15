@@ -68,35 +68,42 @@ int main(){
  vector<Sample> samples(nv);fread(samples.data(),sizeof(Sample),nv,file);
  tree.reserve(nt*2);split(0,nt);
  for(auto &t:mesh){t.b=t.b-t.a;t.c=t.c-t.a;}
- atomic<int> cursor{0};vector<RGB> colors(nv);vector<thread> pool;
+ atomic<int> cursor{0};vector<RGB> colors(nv*2);vector<thread> pool;
  for(unsigned th=0;th<max(2u,thread::hardware_concurrency());th++)pool.emplace_back([&]{
   for(int i;(i=cursor++)<nv;){
    auto [p,n]=samples[i];p=p+n*.001;
-   P result{.013,.017,.024};
+   P result{.009,.013,.021}, lamps{};
    if(p.z>0&&p.x>-2.202&&p.x<2.202&&p.y>0&&p.y<2.851&&p.z<4.401){
     unsigned seed=i+57;
     auto r=[&](){seed=seed*1664525u+1013904223u;return (seed>>8)/16777216.f;};
     const int N=20;
     for(int j=0;j<N;j++){
      float u=(j+.5f)/N,w=fmod(j*.618034+.2,1.);
+     P* energy=&result;
      auto direct=[&](P target,P light,float size){
       P a=target-p;float d=a.dot(a);
       float cosine=n.dot(a)/sqrtf(d+1e-6f);
-      if(cosine>0&&!blocked(p,a))result=result+light*(cosine/(d+size)/N);
+      if(cosine>0&&!blocked(p,a))*energy=*energy+light*(cosine/(d+size)/N);
      };
      direct({-2.27f,.84f+u*1.57f,.06f+w*1.8f},{1.45,2.95,4.35},.87);
      direct({-2.06f+u*.88f,.81f+1.59f*w,-.08f},{1.1,1.82,2.9},.8);
+     energy=&lamps;
      if(p.y<1.997)direct({-.84f+u*1.7f,1.984f,.192f+w*.064f},{1.04,.544,.227},.132);
      if(p.y<1.255)direct({-.67f+.07f*u,1.247f,.385f+.07f*w},{.45,.199,.058},.065);
      if(p.z>1.3f)direct({1.17f+u*.094f,1.498f,4.0f+w*.12f},{.48,.24,.093},.32);
      P dir=(n+P{r()*2-1,r()*2-1,r()*2-1}.unit()).unit();
-     if(!blocked(p,dir*.41f))result=result+P{.123,.132,.157}*((.82f+.18f*dir.y)/N);
+     if(!blocked(p,dir*.41f)){
+       const float ao=(.82f+.18f*dir.y)/N;
+       result=result+P{.042,.065,.112}*ao;
+       lamps=lamps+P{.125,.089,.057}*ao;
+     }
     }
    }
    auto encode=[](float f){return (unsigned char)roundf(127.5*sqrtf(min(f,4.f)));};
-   colors[i]={encode(result.x),encode(result.y),encode(result.z)};
+   colors[2*i]={encode(result.x),encode(result.y),encode(result.z)};
+   colors[2*i+1]={encode(lamps.x),encode(lamps.y),encode(lamps.z)};
   }
  });
  for(auto &t:pool)t.join();
- FILE *out=fopen("src/light.bin","wb");fwrite(colors.data(),sizeof(RGB),nv,out);fclose(out);
+ FILE *out=fopen("src/light.bin","wb");fwrite(colors.data(),sizeof(RGB),nv*2,out);fclose(out);
 }
