@@ -81,7 +81,7 @@ async function desktop(early) {
     await p.waitForSelector('.hardware .dark');
     await close();
     await hit(573, 452);
-    await check('article', /worked solution/);
+    await check('article', /solution on the other board/);
     await close();
     await turn(800, 300, -474, 38);
     await hit(600, 315);
@@ -95,6 +95,8 @@ async function desktop(early) {
     await hit(630, 210);
     await p.waitForSelector('article .month');
     await click('.inspection[open] .turn');
+    await p.waitForSelector('.in-motion');
+    await p.waitForSelector('.in-motion', { state: 'detached' });
     await p.waitForSelector('.december aside');
     await check('article aside', /exam scores/);
     await p.waitForTimeout(300);
@@ -137,6 +139,7 @@ async function desktop(early) {
   await close();
   await hit(...(early ? [815, 445] : [712, 383]));
   await click('.inspection[open] .turn');
+  await p.waitForSelector('.in-motion', { state: 'detached' });
   await check('article p', /17% below/);
   await check('article a', /Bastani/);
   await p.close();

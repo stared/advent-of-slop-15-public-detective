@@ -1,3 +1,4 @@
+import { turnSheet } from './turn';
 import { printedFace } from './surfaces';
 import { beginAudio, sound } from './sound';
 import '@fontsource/oswald/latin-600.css';
@@ -45,8 +46,8 @@ const turn = dialog.querySelector<HTMLButtonElement>('.turn')!;
 const close = dialog.querySelector<HTMLButtonElement>('#close')!;
 let objectId = '';
 let reverse = false,
-  volume = -1,
-  turning = false;
+  volume = -1;
+let stopTurn: (() => void) | undefined;
 
 let current = 0,
   page = 0;
@@ -181,8 +182,8 @@ ${sheet.note}</p>`;
   }
   article.scrollTop = 0;
 }
-async function flip(direction = 1) {
-  if (turn.hidden || turning) return;
+function flip(direction = 1) {
+  if (turn.hidden || hand.classList.contains('in-motion')) return;
   if (volume >= 0) {
     reverse = !reverse;
     article.querySelector('.binding')!.classList.toggle('open', reverse);
@@ -190,27 +191,16 @@ async function flip(direction = 1) {
     sound?.paper();
     return;
   }
-  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rotation = (degrees: number) => ({
-    transform: `perspective(1200px) rotateY(${direction * degrees}deg)`,
-    filter: `brightness(${1 - Math.abs(degrees) / 200})`,
-  });
-  turning = true;
-  if (animate)
-    await hand.animate([rotation(0), rotation(90)], { duration: 195, easing: 'ease-in', fill: 'forwards' })
-      .finished;
-  hand.getAnimations().forEach((a) => a.cancel());
-  if (dialog.open) {
+  stopTurn = turnSheet(hand, article, direction, () => {
     reverse = !reverse;
     show();
-    if (animate)
-      await hand.animate([rotation(-90), rotation(0)], { duration: 225, easing: 'ease-out' }).finished;
-  }
-  turning = false;
+  });
 }
 turn.onclick = () => void flip();
 close.onclick = () => dialog.close();
 dialog.onclose = () => {
+  if (dialog.open) return;
+  stopTurn?.();
   sound?.paper();
 };
 dialog.onclick = (e) => {
