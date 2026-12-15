@@ -54,7 +54,19 @@ async function desktop(early) {
       await close();
     }
     await turn(900, 310, 144, -10);
-    await hit(588, 270);
+    await hit(570, 350);
+    await p.waitForSelector('.folder .cover.current');
+    await click('.inspection[open] .turn');
+    await check('.sleeve.current .recto h1', /short story/);
+    await p.keyboard.press('ArrowRight');
+    await check('.sleeve.current .recto h1', /missing marks/);
+    await p.keyboard.press('ArrowRight');
+    await check('.sleeve.current .recto h1', /next sitting/);
+    assert.ok(await p.locator('.inspection[open]:focus-within').count());
+    await p.keyboard.press('ArrowLeft');
+    await check('.sleeve.current .recto h1', /missing marks/);
+    await close();
+    await hit(620, 291);
     await p.waitForSelector('.binding.vol2');
     assert.equal(await p.locator('article.research, article.december').count(), 0);
     await p.keyboard.press('r');
@@ -209,8 +221,17 @@ async function mobile() {
   await tap(136, 393);
   await act('.inspection[open] .turn');
   assert.match(await p.locator('article p').innerText(), /17% below/);
+  await act('#close');
+  await drag(34, -72);
+  await tap(171, 476);
+  await p.waitForSelector('.folder');
+  await tap(200, 395);
+  await tap(260, 487);
+  assert.match(await p.locator('.current .recto h1').innerText(), /missing marks/);
+  await drag(-170, 0);
+  assert.match(await p.locator('.current .recto h1').innerText(), /short story/);
   await p.close();
-  console.log('Touch exploration, calendar and study passed');
+  console.log('Touch exploration, calendar, study and reverse sleeve swipe passed');
 }
 async function camera() {
   const page = await start();

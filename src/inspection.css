@@ -494,3 +494,54 @@ dialog .dismiss:focus-visible {
   pointer-events: none;
   filter: drop-shadow(0 14px 14px #0007);
 }
+.inspection .binding {
+  aspect-ratio: var(--ratio);
+  width: min(42vw, calc((100dvh - 170px) * var(--ratio)), 380px);
+}
+.binding.vol0 .jacket,
+.binding.vol3 .jacket,
+.binding.vol4 .jacket,
+.binding.vol6 .jacket,
+.binding.vol8 .jacket {
+  text-align: left;
+  align-items: flex-start;
+  text-shadow: none;
+}
+.vol0 .jacket b {
+  font: bold 10cqw/1 Arial;
+}
+.vol0 .stamp {
+  width: 53%;
+  background: repeating-linear-gradient(71deg, #9b2e1d 0 4%, transparent 5% 13%);
+  border: 0;
+}
+.vol3 .jacket strong,
+.vol3 .jacket b {
+  font-family: Arial;
+  font-weight: bold;
+}
+.vol3 .jacket b {
+  font-size: 15cqw;
+  letter-spacing: -0.08em;
+}
+.vol3 .stamp {
+  transform: none;
+  background: repeating-conic-gradient(#cc4b28 0 25%, transparent 0 50%) 0 0/25% 25%;
+  border: none;
+}
+.binding:not(.vol0, .vol1, .vol2, .vol3) .jacket b {
+  font: bold 9.4cqw/1 Georgia;
+  overflow-wrap: anywhere;
+}
+.binding:not(.vol0, .vol1, .vol2, .vol3) .stamp {
+  width: 85%;
+  aspect-ratio: 4;
+  border-radius: 0;
+  background: none;
+  border-width: 2px 0;
+}
+@media (max-aspect-ratio: 4/5) {
+  .inspection .binding {
+    width: min(72vw, calc((100dvh - 170px) * var(--ratio)));
+  }
+}

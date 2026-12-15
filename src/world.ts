@@ -1,3 +1,4 @@
+import { shelfBooks, folders } from './collection.ts';
 import * as T from 'three';
 
 export type V = [number, number, number];
@@ -428,56 +429,104 @@ export function buildRoom() {
   printout('weather', -1.758, 0.16, 0.25, 0.169, 0.053);
   id = '';
   // Bookcase. The framed photo rests on the board above the gamepad.
-  function books(x: number, y: number, z: number, n: number) {
-    for (let i = 0; i < n; i++) {
-      const w = 0.026 + rand() * 0.041,
-        h = 0.211 + rand() * 0.11,
-        d = 0.169 + rand() * 0.063;
-      const color = pick(colors);
-      box(x + w / 2, y + h / 2, z, w, h, d, color);
-      box(x + w / 2, y + h * 0.17, z + d / 2 + 0.001, w * 0.91, 0.003, 0.002, brass);
-      box(x + w / 2, y + h * 0.79, z + d / 2 + 0.001, w * 0.68, 0.01, 0.002, trim);
-      x += w + 0.003;
-    }
-  }
   for (const x of [1.144, 2.1]) box(x, 1.26, 0.224, 0.042, 2.52, 0.438, 'oak');
   box(1.62, 1.25, 0.04, 0.96, 2.5, 0.04, 'oak');
   for (let i = 0; i < 7; i++) box(1.62, 0.075 + i * 0.402, 0.226, 0.92, 0.032, 0.42, 'oak');
-  for (let i = 0; i < 2; i++)
-    for (let j = 0; j < 10; j++) {
-      id = i === 1 ? 'file' + j : '';
-      const x = 1.219 + j * 0.088;
-      box(x, 0.258 + i * 0.402, 0.246, 0.08, 0.33, 0.31, pick([trim, '#493f39', '#494745']));
-      box(x, 0.297 + i * 0.402, 0.403, 0.054, 0.144, 0.003, white);
-      card(x, 0.297 + i * 0.402, 0.406, 0.052, 0.141, 'binder' + (i === 1 ? j : 10 + (j % 5)));
-      ball(x, 0.159 + i * 0.402, 0.404, 0.012, ink, 1, 0.4);
+  // Archive boxes with inset card holders, stitched lids and finger pulls.
+  function carton(x: number, y: number, w: number, h: number, finish: string) {
+    box(x, y + h / 2, 0.22, w, h, 0.32, finish);
+    box(x, y + h - 0.018, 0.22, w + 0.008, 0.038, 0.332, finish);
+    box(x, y + h * 0.54, 0.382, 0.112, 0.05, 0.004, iron);
+    box(x, y + h * 0.54, 0.385, 0.103, 0.041, 0.002, '#bdb59f');
+    box(x, y + h * 0.54, 0.387, 0.063, 0.012, 0.002, ink);
+  }
+  function stack(x: number, y: number, w: number, d: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      const tilt = 0.095 * Math.sin(i * 17 + x);
+      const h = 0.009 + (i % 3) * 0.005;
+      box(x, y + h / 2, 0.247, w, h, d, '#ccbea1', tilt);
+      box(x, y + h, 0.247, w + 0.002, 0.0016, d + 0.004, colors[i % colors.length]!, tilt);
+      y += h + 0.001;
     }
-  id = '';
-  books(1.18, 0.895, 0.236, 16);
-  books(1.18, 1.699, 0.235, 8);
-  books(1.18, 2.101, 0.235, 16);
-  // Each spine is a separate target with its own jacket, boards and page block.
-  let edgeX = 1.179;
-  for (const [i, [width, height, cloth]] of (
-    [
-      [0.062, 0.253, '#805332'],
-      [0.067, 0.282, '#692b23'],
-      [0.063, 0.282, '#692b23'],
-      [0.057, 0.308, '#1f3a4b'],
-    ] as const
-  ).entries()) {
-    id = 'volume' + i;
-    const x = edgeX + width / 2,
-      y = 1.298 + height / 2,
-      z = 0.399 - i * 0.006;
-    box(x, y, z - 0.106, width - 0.009, height - 0.009, 0.186, '#baaa8c');
-    for (const dir of [-1, 1]) box(x + dir * (width / 2 - 0.002), y, z - 0.102, 0.004, height, 0.202, cloth);
-    box(x, y, z - 0.007, width, height, 0.014, cloth);
-    card(x, y, z + 0.0004, width - 0.002, height - 0.003, 'spine' + i);
-    edgeX += width + 0.003;
+  }
+  carton(1.397, 0.091, 0.427, 0.25, 'tweed');
+  carton(1.855, 0.091, 0.376, 0.204, 'leather');
+  stack(1.396, 0.493, 0.364, 0.26, 8);
+  // A pair of padded headphones hung over a small speaker.
+  box(1.957, 0.6, 0.246, 0.157, 0.211, 0.191, '#2d2925');
+  for (const [y, r] of [
+    [0.562, 0.054],
+    [0.65, 0.026],
+  ] as const) {
+    add(new T.TorusGeometry(r, 0.004, 8, 36).translate(1.957, y, 0.345), '#57534e');
+    ball(1.957, y, 0.344, r - 0.004, ink, 1, 0.16);
+    ball(1.957, y, 0.351, r * 0.38, '#353435', 1, 0.38);
+  }
+  add(new T.TorusGeometry(0.098, 0.011, 10, 48, Math.PI).translate(1.957, 0.678, 0.27), iron);
+  for (const side of [-1, 1]) ball(1.957 + side * 0.099, 0.65, 0.27, 0.026, 'leather', 2.2, 1.65);
+  stack(1.859, 0.895, 0.32, 0.232, 5);
+  carton(1.41, 2.101, 0.385, 0.241, 'leather');
+  stack(1.872, 2.101, 0.318, 0.24, 10);
+  stack(1.38, 1.699, 0.318, 0.22, 6);
+  for (const [i, f] of folders.entries()) {
+    id = 'file' + i;
+    const { x, y, z, w, color } = f;
+    box(x, y + 0.156, z - 0.14, w - 0.011, 0.298, 0.257, '#aa9f83');
+    for (const side of [-1, 1])
+      box(x + side * (w / 2 - 0.002), y + 0.16, z - 0.139, 0.004, 0.32, 0.278, color);
+    box(x, y + 0.16, z - 0.004, w, 0.32, 0.008, color);
+    card(x, y + 0.192, z + 0.001, w - 0.009, 0.202, 'binder' + i);
+    add(new T.TorusGeometry(0.013, 0.0019, 8, 36).translate(x, y + 0.043, z + 0.002), '#9c978a');
+    add(new T.CircleGeometry(0.012, 36).translate(x, y + 0.043, z + 0.001), ink);
+    box(x, y + 0.005, z + 0.001, w, 0.006, 0.003, '#8e8879');
   }
   id = '';
-  books(edgeX, 1.297, 0.214, 3);
+  // Radio with woven grille, tuning dial, volume and antenna.
+  box(1.324, 1.365, 0.254, 0.258, 0.135, 0.122, 'oak');
+  box(1.324, 1.365, 0.318, 0.249, 0.126, 0.008, '#292927');
+  card(1.297, 1.365, 0.323, 0.179, 0.113, 'grille');
+  for (const y of [1.341, 1.397]) {
+    add(
+      new T.CylinderGeometry(0.021, 0.022, 0.021, 36).rotateX(Math.PI / 2).translate(1.416, y, 0.331),
+      '#918379',
+    );
+    box(1.421, y + 0.009, 0.342, 0.002, 0.009, 0.001, ink, 0, 0, -0.45);
+  }
+  rod([1.23, 1.43, 0.22], [1.379, 1.636, 0.18], 0.002, '#aaa596');
+  ball(1.379, 1.636, 0.18, 0.004, iron);
+  let edgeX = 1.458;
+  for (const [i, [width, height, depth, cloth]] of shelfBooks.entries()) {
+    if (i === 4) edgeX = 1.372;
+    id = 'volume' + i;
+    const x = edgeX + width / 2,
+      y = (i < 4 ? 1.297 : 0.895) + height / 2,
+      z = 0.399 - [0.008, 0, 0.005, 0.014, 0.025, 0.02, 0.004, 0.01, 0, 0.024][i]!;
+    box(x, y, z - depth / 2, width - 0.004, height - 0.005, depth - 0.006, '#bcac8c');
+    for (const side of [-1, 1])
+      box(x + side * (width / 2 - 0.0009), y, z - depth / 2, 0.0018, height, depth, cloth);
+    box(x, y, z - 0.002, width, height, 0.004, cloth);
+    card(x, y, z + 0.00045, width - 0.0004, height - 0.0005, 'spine' + i);
+    edgeX += width + 0.0017;
+  }
+  id = '';
+  for (const [x, y] of [
+    [edgeX, 0.895],
+    [1.555, 1.297],
+    [1.203, 0.895],
+    [1.675, 0.493],
+    [1.843, 0.493],
+  ] as const) {
+    const support = new T.CatmullRomCurve3([
+      new T.Vector3(x, y + 0.004, 0.225),
+      new T.Vector3(x, y + 0.143, 0.235),
+      new T.Vector3(x, y + 0.165, 0.259),
+      new T.Vector3(x, y + 0.165, 0.314),
+      new T.Vector3(x, y + 0.143, 0.339),
+      new T.Vector3(x, y + 0.004, 0.359),
+    ]);
+    add(new T.TubeGeometry(support, 32, 0.0025, 8), '#a49e8c');
+    box(x + 0.015, y + 0.003, 0.294, 0.034, 0.006, 0.166, iron);
+  }
   box(1.851, 1.348, 0.243, 0.337, 0.102, 0.282, '#685341');
   id = 'gamepad';
   const cx = 1.846;

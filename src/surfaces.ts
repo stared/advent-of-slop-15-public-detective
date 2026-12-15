@@ -1,11 +1,13 @@
 import * as T from 'three';
 import portraits from './album.jpg';
 import weathered from './wear.jpg';
-import { printouts, binders, files } from './papers';
+import { volumes } from './library';
+import { shelfBooks, folders } from './collection';
+import { printouts, files } from './papers';
 import atlas from './materials.jpg';
 
 const faces = new Map<string, HTMLCanvasElement>();
-export const faceCanvas=(name:string)=>faces.get(name)!;
+export const faceCanvas = (name: string) => faces.get(name)!;
 export const printedFace = (name: string) => faces.get(name)!.toDataURL();
 export async function makeTextures() {
   const [album, materials, wear] = await Promise.all(
@@ -37,7 +39,7 @@ export async function makeTextures() {
   };
   for (const [i, name] of ['class', 'family', 'peaks', 'trip'].entries()) {
     const c = paint(name, 768, 512);
-    faces.set(name,c.canvas);
+    faces.set(name, c.canvas);
     c.fillStyle = '#efe6d5';
     c.fillRect(0, 0, 768, 512);
     photo(c, i, 12, 12, 744, 488);
@@ -280,37 +282,100 @@ export async function makeTextures() {
       peg.fillStyle = '#352920';
       peg.fillRect(x, y, 3, 7);
     }
-  [...binders.map(([label]) => label), '2008–11', 'Methods', 'Fieldwork', 'Codebooks', 'PISA'].forEach(
-    (text, i) => {
-      const binder = paint('binder' + i, 104, 300);
-      binder.fillStyle = '#efe6cf';
-      binder.fillRect(0, 0, 104, 300);
-      binder.fillStyle = '#1f2c40';
-      binder.fillRect(4, 17, 96, 7);
-      binder.fillRect(4, 275, 96, 7);
-      binder.rotate(Math.PI / 2);
-      binder.font = '600 33px Oswald';
-      binder.fillText(text, 42, -40);
-    },
-  );
-  ['S. LEM', 'DIUNA   I', 'DIUNA   II', 'HALF-REAL'].forEach((name, i) => {
-    const spine = paint('spine' + i, 120, 560);
-    spine.fillStyle = ['#a36b40', '#86352b', '#85312a', '#234860'][i]!;
-    spine.fillRect(0, 0, 120, 560);
-    const roll = spine.createLinearGradient(0, 0, 120, 0);
+  // Canvas stock, grain, title and imprints run the full height of each spine.
+  const grille = paint('grille', 540, 336);
+  grille.fillStyle = '#39352d';
+  grille.fillRect(0, 0, 540, 336);
+  for (let y = 0; y < 336; y += 7)
+    for (let x = 0; x < 540; x += 7) {
+      grille.fillStyle = y % 2 ? '#a69571' : '#847961';
+      grille.fillRect(x + (y % 2) * 3, y, 4, 5);
+    }
+  grille.fillStyle = '#272823';
+  grille.fillRect(381, 275, 138, 39);
+  grille.fillStyle = '#ddd0ac';
+  grille.font = 'italic 25px Georgia';
+  grille.fillText('stereo', 416, 302);
+  for (const [i, f] of folders.entries()) {
+    const c = paint('binder' + i, 256, 800);
+    c.fillStyle = ['#e3dec8', '#f8efde', '#e8d6a5', '#c6d2d7'][i]!;
+    c.fillRect(0, 0, 256, 800);
+    c.fillStyle = f.color;
+    c.fillRect(0, 16, 256, 11);
+    c.fillStyle = '#282c37';
+    c.textAlign = 'center';
+    c.font = 'bold 34px Arial';
+    c.fillText(['OECD', 'UW', 'PDF', 'MW'][i]!, 128, 89);
+    c.translate(123, 406);
+    c.rotate(Math.PI / 2 + (i % 2 ? 0.014 : 0));
+    c.font = i % 2 ? '600 102px Caveat' : 'bold 86px Arial';
+    c.fillText(f.label, 0, 2, 514);
+    c.font = '39px Arial';
+    c.fillText(f.sub, 0, 65, 527);
+  }
+  for (const [i, [width, height, , stock, ink, press]] of shelfBooks.entries()) {
+    const item = volumes[i]!,
+      w = Math.round((1100 * width) / height);
+    const c = paint('spine' + i, w, 1100);
+    c.fillStyle = stock;
+    c.fillRect(0, 0, w, 1100);
+    c.fillStyle = ink;
+    c.textAlign = 'center';
+    if (i === 1 || i === 2) {
+      c.fillStyle = i === 1 ? '#de6a3f' : '#e0ad46';
+      c.fillRect(0, 0, w, 130);
+      c.fillStyle = stock;
+      c.font = 'bold 63px Georgia';
+      c.fillText(i === 1 ? 'I' : 'II', w / 2, 80);
+    } else if (i === 3) {
+      c.fillStyle = '#e44722';
+      c.fillRect(0, 0, w, 87);
+      c.fillStyle = ink;
+      for (let j = 0; j < 7; j++)
+        c.fillRect(w * 0.18 + j * w * 0.099, j === 2 ? 1016 : 990, w * 0.063, j === 4 ? 30 : 64);
+    } else if (i === 0) {
+      c.fillStyle = '#ae352d';
+      c.fillRect(0, 0, w, 130);
+      c.fillStyle = stock;
+      c.font = 'bold 43px Arial';
+      c.fillText('LEM', w / 2, 78);
+    } else {
+      c.fillRect(w * 0.13, 48, w * 0.74, 3);
+      c.fillRect(w * 0.13, 927, w * 0.74, 4);
+    }
+    c.fillStyle = ink;
+    if (i !== 3) {
+      c.font = i === 1 || i === 2 ? 'italic bold 40px Georgia' : 'bold 45px Georgia';
+      c.fillText(press, w / 2, 1031, w * 0.86);
+    }
+    c.save();
+    c.translate(w / 2, 538);
+    c.rotate(((i === 3 || i === 6 ? 1 : -1) * Math.PI) / 2);
+    const author = i === 0 ? '' : item.author;
+    c.font = 'bold ' + Math.min(42, w * 0.34) + 'px Arial';
+    c.fillText(author, 0, -w * 0.16, 700);
+    c.font =
+      i === 0
+        ? 'bold 47px Arial'
+        : i === 1 || i === 2
+          ? 'bold 65px Georgia'
+          : i === 3
+            ? 'bold 69px Arial'
+            : i % 2
+              ? 'bold 64px Georgia'
+              : '600 76px Oswald';
+    c.fillText(item.title, 0, author ? w * 0.32 : 16, 794);
+    c.restore();
+    const roll = c.createLinearGradient(0, 0, w, 0);
     roll.addColorStop(0, '#0009');
-    roll.addColorStop(0.21, '#fff2');
-    roll.addColorStop(0.8, '#0001');
-    roll.addColorStop(1, '#0009');
-    spine.fillStyle = roll;
-    spine.fillRect(0, 0, 120, 560);
-    spine.fillStyle = '#ffde9e';
-    for (const y of [26, 35, 497, 506]) spine.fillRect(9, y, 102, 3);
-    spine.translate(40, 70);
-    spine.rotate(Math.PI / 2);
-    spine.font = 'bold 64px Georgia';
-    spine.fillText(name, 0, 0, 413);
-  });
+    roll.addColorStop(0.14, '#fff2');
+    roll.addColorStop(0.88, '#0000');
+    roll.addColorStop(1, '#0008');
+    c.fillStyle = roll;
+    c.fillRect(0, 0, w, 1100);
+    c.fillStyle = '#e4d8c29a';
+    for (let n = 0; n < 65; n++) c.fillRect((n * 53) % w, n % 2 ? 1099 - (n % 8) : n % 9, 2 + (n % 6), 2);
+  }
   const tape = paint('tape', 512, 216);
   tape.fillStyle = '#eddcaa';
   tape.fillRect(0, 0, 512, 216);

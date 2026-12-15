@@ -1,0 +1,268 @@
+.inspection article[data-paper='folder'] {
+  width: auto;
+  padding: 0;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.folder {
+  width: min(42vw, calc((100dvh - 166px) * 0.79), 500px);
+  aspect-ratio: 0.79;
+  position: relative;
+  container-type: inline-size;
+  transform: rotateZ(1deg) rotateY(-7deg);
+  transition: transform 0.65s;
+  background: var(--stock);
+  border-radius: 1% 2% 2% 1%;
+  box-shadow:
+    0 12px 30px #000b,
+    3px 4px 0 #181513;
+  perspective: 2000px;
+}
+.folder.opened {
+  transform: translateX(48%) rotateZ(-1deg);
+}
+.folder .leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.64s cubic-bezier(0.36, 0.03, 0.19, 1);
+  cursor: pointer;
+}
+.folder .leaf.passed {
+  transform: rotateY(-178deg);
+}
+.folder .recto,
+.folder .verso {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 1.5%;
+  box-shadow: 0 2px 6px #0005;
+}
+.folder .verso {
+  transform: rotateY(180deg);
+}
+.cover .recto,
+.cover .verso {
+  background:
+    linear-gradient(90deg, #090b1644, transparent 5%, #0005 6%, #fff2 6.7%, transparent 7.5%),
+    url('./grain.svg'), var(--stock);
+  box-shadow:
+    inset 0 0 3px #fff9,
+    inset -3px -3px 2px #0004,
+    0 8px 26px #0006;
+}
+.cover .verso {
+  background: linear-gradient(90deg, #fff1, transparent 85%, #0006), url('./grain.svg'), var(--stock);
+}
+.paperLabel {
+  position: absolute;
+  left: 19%;
+  top: 18%;
+  width: 67%;
+  padding: 5%;
+  background: #ebe4cc url('./grain.svg');
+  font: 600 10cqw/1 Caveat;
+  color: #243859;
+  text-align: center;
+  transform: rotate(-1deg);
+  box-shadow: 0 1px 3px #0005;
+}
+.paperLabel small {
+  display: block;
+  font: 4cqw/1.5 Georgia;
+  color: #414244;
+}
+.folder .sleeve {
+  inset: 3% 3% 3% 0;
+}
+.sleeve .recto,
+.sleeve .verso {
+  background: linear-gradient(110deg, #cbdddb73, #f6fcff61 22%, #dde3e55c);
+  border: 1px solid #e8f4ff99;
+}
+.sleeve .recto:after,
+.sleeve .verso:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      114deg,
+      transparent 5%,
+      #fff3 15%,
+      #fff1 23%,
+      transparent 27%,
+      transparent 70%,
+      #fff2 84%,
+      transparent 92%
+    ),
+    linear-gradient(90deg, #fff1 7%, #fff6 7.4%, transparent 8%, transparent 98%, #fffb);
+  box-shadow: inset 0 0 3px #fff7;
+  border-right: 1px dashed #fff8;
+}
+.sleeve .recto:before,
+.sleeve .verso:before {
+  content: '';
+  position: absolute;
+  left: 1%;
+  width: 5%;
+  top: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse, #222a 23%, #ebe8d3aa 27%, #e0e5dfbf 31%) 0 0/100% 9.09%;
+}
+.sleeve .verso:before {
+  left: auto;
+  right: 1%;
+}
+.sleeve .insert {
+  position: absolute;
+  inset: 1.5% 2% 1.5% 9%;
+  background: #f7f3e7 url('./grain.svg');
+  padding: 7% 6%;
+  box-shadow: 0 1px 4px #17201970;
+  overflow: auto;
+  scrollbar-width: thin;
+  cursor: pointer;
+}
+.sleeve .verso .insert {
+  inset: 1.5% 9% 1.5% 2%;
+  background-color: #e6e1d3;
+  cursor: pointer;
+}
+.folder .sleeve .insert h1 {
+  font: bold 6.4cqw/1.04 Georgia;
+  letter-spacing: -0.03em;
+  margin: 0 0 3cqw;
+}
+.folder .sleeve .insert h2 {
+  font: italic 3.65cqw/1.12 Georgia;
+  padding: 0;
+  margin: 1.5cqw 0 3cqw;
+}
+.insert .metric {
+  font: bold 7.4cqw Georgia;
+}
+.insert .row {
+  font: 3.3cqw Arial;
+  margin: 1.4cqw 0;
+  grid-template-columns: 34% 1fr 19%;
+}
+.insert .row div {
+  height: 2.4cqw;
+}
+.insert p {
+  font: 3.85cqw/1.29 Georgia;
+  margin: 4cqw 0 2cqw;
+}
+.insert a {
+  font: italic 3.23cqw/1.16 Georgia;
+  text-decoration: none;
+}
+.insert a:hover {
+  text-decoration: underline;
+}
+.insert aside {
+  font: 600 5.2cqw/1.03 Caveat;
+  margin: 4cqw 0 0;
+}
+.hardwareRail {
+  position: absolute;
+  z-index: 11;
+  left: -4%;
+  width: 7%;
+  height: 44%;
+  top: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, #29261e, #ddd9cb 15%, #79756e 24%, #343532 60%, #cec9bd 75%, #353530);
+  border-radius: 25%/4%;
+  box-shadow: 1px 3px 8px #0009;
+  opacity: 0;
+}
+.folder.opened .hardwareRail {
+  opacity: 1;
+  transition: opacity 0.3s 0.22s;
+}
+.hardwareRail i {
+  position: absolute;
+  top: 15%;
+  width: 200%;
+  left: -46%;
+  height: 4%;
+  border-radius: 50%;
+  background: linear-gradient(#2c3132, #e3ded0 25%, #fbf8eb 35%, #9f9e99 50%, #151514);
+  box-shadow: 0 2px 3px #0008;
+}
+.hardwareRail i + i {
+  top: 80%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .folder {
+    width: min(78vw, calc((100dvh - 170px) * 0.79));
+  }
+  .folder.opened {
+    transform: translateX(4%);
+  }
+  .folder .leaf.passed {
+    transform: rotateY(-104deg);
+  }
+  .insert p {
+    font-size: max(14px, 3.85cqw);
+  }
+  .insert a {
+    font-size: max(12px, 3.23cqw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder,
+  .folder .leaf {
+    transition: none;
+  }
+}
+
+.through {
+  opacity: 0.072;
+  transform: scaleX(-1);
+  filter: blur(0.7px);
+}
+.sleeve .recto:after {
+  background-size:
+    150% 100%,
+    100% 100%;
+  background-position: 0 0;
+  transition: background-position 0.6s;
+}
+.sleeve.passed .recto:after {
+  background-position: 100% 0;
+}
+.sleeve .recto:after,
+.sleeve .verso:after {
+  border-bottom: 1px dotted #fcfcfc95;
+}
+.folder .cover .verso:after {
+  content: '';
+  position: absolute;
+  inset: 65% 3% 2%;
+  background: linear-gradient(111deg, #fff1, #fff3 34%, #ffffff0d 55%);
+  clip-path: polygon(0 0, 62% 0, 100% 65%, 100% 100%, 0 100%);
+  border: 1px solid #fff4;
+}
+.inspection:has(.folder.opened) #close {
+  right: -46%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .inspection:has(.folder.opened) #close {
+    right: 0;
+  }
+  .folder .leaf.passed {
+    transform: rotateY(-99deg);
+  }
+}
+.folder,
+.folder .insert {
+  touch-action: pan-y;
+}

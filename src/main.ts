@@ -1,3 +1,5 @@
+import { folders } from './collection';
+import { folder } from './folder';
 import { turnSheet } from './turn';
 import { printedFace } from './surfaces';
 import { beginAudio, sound } from './sound';
@@ -7,7 +9,7 @@ import './style.css';
 import './inspection.css';
 import { volumes, book } from './library';
 import { installDevices } from './devices';
-import { printouts, binders, files, type Sheet } from './papers';
+import { printouts, files } from './papers';
 
 import { play, type Controls } from './game';
 
@@ -45,6 +47,21 @@ const hand = dialog.querySelector<HTMLElement>('.hand')!;
 const turn = dialog.querySelector<HTMLButtonElement>('.turn')!;
 const close = dialog.querySelector<HTMLButtonElement>('#close')!;
 let objectId = '';
+let leafTurn: ReturnType<typeof folder> | undefined;
+let leafIndex = 0;
+function moveLeaf(step: number) {
+  if (!leafTurn) return;
+  const at = leafTurn(step);
+  if (at === undefined) return;
+  leafIndex = at;
+  turn.querySelector('span')!.textContent = at === 0 ? 'Open binder' : 'Turn page';
+  turn.hidden = false;
+  const last = at === article.querySelectorAll('.sleeve').length;
+  // Hiding the focused button would send subsequent arrow keys outside the dialog.
+  if (last && document.activeElement === turn) article.focus({ preventScroll: true });
+  turn.style.visibility = last ? 'hidden' : '';
+}
+
 let reverse = false,
   volume = -1;
 let stopTurn: (() => void) | undefined;
@@ -65,6 +82,7 @@ function assign(id: string, file: number, index: number, label?: string) {
     label: label ?? sheet.title,
     use() {
       this.read = true;
+      leafTurn = undefined;
       objectId = id;
       current = file;
       page = index;
@@ -82,13 +100,30 @@ assign('paper5', 5, 0, 'Family portrait');
 assign('satchel', 6, 0, 'Inside the satchel');
 assign('album', 5, 0, 'Family photograph');
 Object.entries(printouts).forEach(([id, [file, index]]) => assign(id, file, index));
-binders.forEach(([, file, index], i) => assign('file' + i, file, index));
+folders.forEach(
+  (f, i) =>
+    (state.actions['file' + i] = {
+      label: f.label + ' · binder',
+      use() {
+        this.read = true;
+        volume = -1;
+        reverse = false;
+        leafIndex = 0;
+        leafTurn = folder(i, article);
+        actions(true);
+        turn.querySelector('span')!.textContent = 'Open binder';
+        sound?.paper();
+        dialog.showModal();
+      },
+    }),
+);
 volumes.forEach(
   (v, i) =>
     (state.actions['volume' + i] = {
       label: v.label,
       use() {
         this.read = true;
+        leafTurn = undefined;
         volume = i;
         reverse = false;
         article.dataset.paper = 'volume';
@@ -105,18 +140,8 @@ play(view, state).catch((error) => {
   console.error(error);
   view.querySelector('.hint')!.textContent = 'Could not start the 3D room. Check WebGL 2 and reload.';
 });
-function chart(rows: NonNullable<Sheet['rows']>) {
-  const max = Math.max(...rows.map((r) => r[1])),
-    min = Math.min(0, ...rows.map((r) => r[1]));
-  return rows
-    .map(
-      ([label, n, value]) =>
-        `<div class="row"><span>${label}</span><div><i style="left:${((Math.min(0, n) - min) * 100) / (max - min)}%;width:${(Math.abs(n) * 100) / (max - min)}%;background:${n < 0 ? '#982f18' : '#344944'}"></i></div><strong>${value}</strong></div>`,
-    )
-    .join('');
-}
-
 function actions(twoSided: boolean) {
+  turn.style.visibility = '';
   turn.hidden = !twoSided;
   hand.classList.toggle('turnable', twoSided);
   turn.querySelector('span')!.textContent =
@@ -171,18 +196,14 @@ ${sheet.note}</p>`;
         .join(' · ');
       article.innerHTML = `<img class="figure" src="${printedFace(objectId)}" alt="${alt}">`;
     }
-  } else {
-    article.innerHTML = `<h1>${sheet.title}</h1>
-      ${sheet.quote ? `<div class="quote ${sheet.quote.length > 15 ? 'long' : ''}">${sheet.quote}</div>` : ''}
-      ${sheet.metric ? `<h2>${sheet.metric}</h2>` : ''}
-      ${sheet.rows ? chart(sheet.rows) : ''}
-      <p>${sheet.body}</p>
-      ${sheet.url ? `<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a>` : ''}
-      ${sheet.note ? `<aside>${sheet.note}</aside>` : ''}`;
   }
   article.scrollTop = 0;
 }
 function flip(direction = 1) {
+  if (leafTurn) {
+    moveLeaf(direction);
+    return;
+  }
   if (turn.hidden || hand.classList.contains('in-motion')) return;
   if (volume >= 0) {
     reverse = !reverse;
@@ -212,10 +233,12 @@ dialog.onclose = () => {
 dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close();
 };
+let originLeaf = false;
 let startX = 0,
   startY = 0;
 hand.onpointerdown = (e) => {
-  if (volume >= 0) hand.setPointerCapture(e.pointerId);
+  if (volume >= 0 || (leafTurn && !(e.target as Element).closest('a'))) hand.setPointerCapture(e.pointerId);
+  originLeaf = (e.target as Element).closest('.passed') !== null;
   startX = e.clientX;
   startY = e.clientY;
 };
@@ -239,6 +262,11 @@ hand.onpointerup = (e) => {
   if (e.button !== 0 || (e.target as Element).closest('button,a,textarea,summary,input')) return;
   const dx = e.clientX - startX,
     dy = e.clientY - startY;
+  if (leafTurn) {
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) moveLeaf(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 6) moveLeaf(leafIndex && originLeaf ? -1 : 1);
+    return;
+  }
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) void flip(Math.sign(dx));
   else if (Math.hypot(dx, dy) < 6 && !turn.hidden) void flip();
 };

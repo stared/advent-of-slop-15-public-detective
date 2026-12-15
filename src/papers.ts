@@ -278,15 +278,3 @@ export const printouts = {
   paper4: [4, 1],
   weather: [4, 0],
 } as const;
-export const binders = [
-  ['Dating', 5, 1],
-  ['Reading', 1, 3],
-  ['PISA 22', 1, 4],
-  ['PISA 25', 1, 5],
-  ['Phones', 2, 1],
-  ['Tutors', 2, 3],
-  ['arXiv', 3, 1],
-  ['Links', 3, 2],
-  ['Handsets', 5, 2],
-  ['Fertility', 5, 3],
-] as const;
