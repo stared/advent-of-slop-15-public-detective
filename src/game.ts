@@ -270,7 +270,7 @@ export async function play(view: HTMLElement, state: Controls) {
     shadow.rotation.x = -Math.PI / 2;
     scene.add(shadow);
   }
-  const driveShadow = new T.Mesh(new T.PlaneGeometry(0.246, 0.161), contact);
+  const driveShadow = new T.Mesh(new T.PlaneGeometry(0.168, 0.116), contact);
   driveShadow.rotation.x = -Math.PI / 2;
   driveShadow.position.set(-1.922, 0.929, 3.238);
   scene.add(driveShadow);
@@ -318,26 +318,12 @@ export async function play(view: HTMLElement, state: Controls) {
   };
   state.mount = () => {
     driveShadow.visible = true;
-    driveShadow.position.set(0.645, 0.781, 0.173);
+    driveShadow.position.set(0.639, 0.781, 0.173);
     sound?.drive();
     for (const obj of targets.drive!) {
-      obj.position.set(2.567, -0.131, -3.065);
+      obj.position.set(2.561, -0.148, -3.065);
       obj.visible = true;
     }
-    const cable = new T.Mesh(
-      new T.TubeGeometry(
-        new T.CatmullRomCurve3([
-          new T.Vector3(0.536, 0.793, 0.236),
-          new T.Vector3(0.573, 0.797, 0.239),
-          new T.Vector3(0.629, 0.797, 0.213),
-        ]),
-        18,
-        0.003,
-        6,
-      ),
-      new T.MeshLambertMaterial({ color: '#1e1814' }),
-    );
-    scene.add(cable);
   };
   state.actions.drive = {
     label: 'Backup drive',
@@ -476,7 +462,7 @@ export async function play(view: HTMLElement, state: Controls) {
     const g = new T.Group();
     g.position.set(
       id === 'drive' ? -1.922 : 0.8,
-      id === 'drive' ? 0.94 : 0.628,
+      id === 'drive' ? 0.936 : 0.618,
       id === 'drive' ? 3.238 : 0.551 + extend,
     );
     liftFrom.copy(g.position);

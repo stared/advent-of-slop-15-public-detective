@@ -154,12 +154,12 @@ export async function makeTextures() {
   pass.fillRect(0, 0, 310, 93);
   pass.fillStyle = '#fff';
   pass.font = '600 42px Oswald';
-  pass.fillText('FIELDWORK', 36, 63);
+  pass.fillText('PILOTAŻ', 36, 63);
   pass.fillStyle = '#173956';
   pass.font = 'bold 30px Arial';
-  pass.fillText('Marta Wrona', 26, 200);
+  pass.fillText('dr Marta Wrona', 26, 200);
   pass.font = '26px Arial';
-  pass.fillText('Warsaw', 26, 248);
+  pass.fillText('Warszawa · 2026', 26, 248);
   for (let i = 0; i < 45; i++) pass.fillRect(26 + i * 5, 357, 1 + (i % 4), 40);
   const mug = paint('mug', 512, 224);
   mug.fillStyle = '#fcf1d7';
@@ -314,9 +314,9 @@ export async function makeTextures() {
   tape.fillRect(0, 0, 512, 216);
   tape.font = '600 88px Caveat';
   tape.fillStyle = '#172c50';
-  tape.fillText('P2   /   Ola', 56, 102);
+  tape.fillText('Ola', 145, 102);
   tape.font = '600 65px Caveat';
-  tape.fillText('Marta – mapa', 64, 178);
+  tape.fillText('lewy drążek!', 67, 178, 382);
   const book = paint('notebook');
   book.drawImage(maps.get('leather')!.image as HTMLCanvasElement, 0, 0, 512, 512);
   book.fillStyle = '#b12c1c90';
@@ -348,18 +348,73 @@ export async function makeTextures() {
     }
   keys.fillStyle = '#191920';
   keys.fillRect(136, 425, 167, 76);
-  const disk = paint('disk', 512, 216);
-  disk.fillStyle = '#ddc996';
-  disk.fillRect(0, 0, 512, 216);
-  disk.fillStyle = '#26313e';
-  disk.font = 'bold 80px Georgia';
-  disk.fillText('BACKUP', 60, 138);
-  const usb = paint('usb');
-  usb.fillStyle = '#ccc';
-  usb.fillRect(0, 0, 512, 512);
-  usb.fillStyle = '#222';
-  usb.font = 'bold 145px Arial';
-  usb.fillText('65 W', 70, 290);
+  const disk = paint('disk', 1024, 660);
+  const anodised = disk.createLinearGradient(0, 0, 0, 660);
+  anodised.addColorStop(0, '#506478');
+  anodised.addColorStop(0.46, '#63798b');
+  anodised.addColorStop(1, '#506478');
+  disk.fillStyle = anodised;
+  disk.fillRect(0, 0, 1024, 660);
+  for (let i = 0; i < 660; i++) {
+    disk.fillStyle = i % 13 < 3 ? '#dcebf40a' : '#12283508';
+    disk.fillRect(0, i, 1024, 1);
+  }
+  disk.fillStyle = '#dedfd8';
+  disk.font = 'bold 54px Arial';
+  disk.fillText('Portable SSD', 60, 106);
+  disk.font = '31px Arial';
+  disk.fillText('1 TB', 62, 157);
+  disk.translate(102, 376);
+  disk.rotate(-0.048);
+  disk.fillStyle = '#ddd0ac';
+  disk.beginPath();
+  disk.moveTo(0, 0);
+  for (let i = 0; i <= 22; i++) disk.lineTo(546 - (i % 2) * 6, i * 7);
+  for (let i = 22; i >= 0; i--) disk.lineTo((i % 3) * 4, i * 7);
+  disk.fill();
+  disk.fillStyle = '#283856';
+  disk.font = '600 105px Caveat';
+  disk.fillText('backup  XII 26', 27, 114, 478);
+  function specifications(name: string, lines: string[], bg: string, ink: string) {
+    const c = paint(name, 900, 570);
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 900, 570);
+    c.fillStyle = ink;
+    lines.forEach((line, i) => {
+      c.font = i === 0 ? 'bold 49px Arial' : '33px Arial';
+      c.fillText(line, 66, 103 + i * 56, 780);
+    });
+    for (let i = 0; i < 94; i++) c.fillRect(66 + i * 5, 351, 1 + ((i * 3) % 4), 72);
+    c.font = '28px monospace';
+    c.fillText(name === 'serial' ? 'S/N   PL23–051–803142' : 'S/N   P65–0424–0082', 66, 469);
+    c.font = 'bold 59px Arial';
+    c.fillText('CE', 730, 461);
+  }
+  specifications(
+    'serial',
+    ['Portable Solid State Drive', 'USB 3.2   /   1 TB', 'Model   PS10     DC 5 V ⎓ 1 A', 'Made in Taiwan'],
+    '#394957',
+    '#c0c6c7',
+  );
+  const usb = paint('usb', 620, 470);
+  usb.fillStyle = '#d7d4ca';
+  usb.fillRect(0, 0, 620, 470);
+  usb.fillStyle = '#636565';
+  usb.font = 'bold 68px Arial';
+  usb.fillText('65W', 23, 375);
+  usb.font = '27px Arial';
+  usb.fillText('GaN  ·  USB PD', 26, 415);
+  specifications(
+    'powerSpec',
+    [
+      'USB-C Power Adapter',
+      'Input    100–240 V ~ 50/60 Hz',
+      'Output   5 V ⎓ 3 A     9 V ⎓ 3 A',
+      '15 V ⎓ 3 A     20 V ⎓ 3.25 A',
+    ],
+    '#d7d4ca',
+    '#6a6965',
+  );
   for (const f of ['on', 'mobile']) {
     const c = paint(f);
     c.fillStyle = '#23394c';

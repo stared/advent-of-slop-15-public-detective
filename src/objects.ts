@@ -4,8 +4,8 @@ import { sound } from './sound';
 const items = {
   bottle: { label: 'Cisowianka · 1.5 L', center: [-1.505, 0.947, 0.158], pitch: 0, yaw: 0, distance: 0.72 },
   gamepad: { label: 'Spare controller', center: [1.846, 1.46, 0.32], pitch: 0.2, yaw: 0, distance: 0.32 },
-  drive: { label: 'Backup drive', center: [-1.922, 0.94, 3.238], pitch: 1.28, yaw: 0, distance: 0.34 },
-  adapter: { label: 'Laptop charger', center: [0.8, 0.628, 0.551], pitch: 1.1, yaw: 0, distance: 0.3 },
+  drive: { label: 'Backup drive', center: [-1.94, 0.936, 3.266], pitch: 1.04, yaw: -0.12, distance: 0.295 },
+  adapter: { label: 'Laptop charger', center: [0.788, 0.618, 0.551], pitch: 0.76, yaw: -0.31, distance: 0.2 },
 } as const;
 type Item = keyof typeof items;
 type Parts = T.Mesh<T.BufferGeometry, T.MeshLambertMaterial>[];
@@ -35,7 +35,7 @@ export function objects(targets: Record<string, Parts>) {
     const dt = Math.min(0.06, (now - previous) / 1000);
     previous = now;
     angle = T.MathUtils.damp(angle, target, 10, dt);
-    group.rotation.set(tilt, angle - 0.1, -0.08);
+    group.rotation.set(tilt, angle - 0.24, -0.08);
     renderer!.render(scene, camera);
     if (Math.abs(angle - target) < 0.001) renderer!.setAnimationLoop(null);
   }

@@ -137,7 +137,7 @@ async function desktop(early) {
   await hit(...(early ? [630, 210] : [557, 228]));
   await p.waitForSelector('article .month');
   await close();
-  await hit(...(early ? [815, 445] : [712, 383]));
+  await hit(...(early ? [815, 445] : [707, 375]));
   await click('.inspection[open] .turn');
   await p.waitForSelector('.in-motion', { state: 'detached' });
   await check('article p', /17% below/);
