@@ -1,3 +1,4 @@
+import {winter} from './weather';
 import { sound } from './sound';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -49,6 +50,7 @@ export async function play(view: HTMLElement, state: Controls) {
   const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(motes,3)),
     new T.PointsMaterial({color:0xe9dbbc,size:.003,opacity:.23,transparent:true,depthWrite:false}));
   scene.add(dust);
+  const weather=winter(scene,images.get('glass')!);
   const parts=buildRoom();
   const groups=new Map<string,T.BufferGeometry[]>();
   const targets: Record<string,T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>[]>={};
@@ -94,11 +96,20 @@ export async function play(view: HTMLElement, state: Controls) {
     const material=new T.MeshLambertMaterial({map:images.get(finish)??null,vertexColors:true});
     material.onBeforeCompile=shader=>{
       shader.uniforms.circuit=circuit;
-      shader.vertexShader='attribute vec3 lampColor,daylight; uniform float circuit; varying vec3 vBaked;\n'+shader.vertexShader.replace(
-        '#include <color_vertex>','#include <color_vertex>\n vBaked=daylight+lampColor*circuit;');
+      shader.uniforms.wear={value:images.get('grime')!};
+      shader.vertexShader='attribute vec3 lampColor,daylight; varying vec2 vSurface; uniform float circuit; varying vec3 vBaked;\n'+shader.vertexShader.replace(
+        '#include <color_vertex>','#include <color_vertex>\n vBaked=daylight+lampColor*circuit; vSurface=position.xy+position.z*vec2(.31,.77);');
       // Baked irradiance modulates indirect light only. The flashlight has its own shadows.
-      shader.fragmentShader='varying vec3 vBaked;\n'+shader.fragmentShader.replace(
+      shader.fragmentShader='varying vec3 vBaked; varying vec2 vSurface; uniform sampler2D wear;\n'+shader.fragmentShader.replace(
         '#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vBaked;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        float abrasion = texture2D(wear,vSurface*1.6).r;
+        float flecks = texture2D(wear,vSurface*5.7).r;
+        float patina = smoothstep(.33,.86,abrasion*.7+flecks*.3);
+        outgoingLight *= .87+.34*abrasion;
+        outgoingLight += vec3(.38,.34,.275)*patina*(.06+.29*min(vBaked,vec3(1.0)));
+        #include <opaque_fragment>
+      `);
     };
     if(finish==='strip'||finish==='shade'){
       bulbs.push(material);
@@ -389,6 +400,7 @@ export async function play(view: HTMLElement, state: Controls) {
         m.material.emissive.setRGB(glow,glow*.61,glow*.20);
       }
     }
+    weather(dt,now);
     dust.position.y=.054*Math.sin(now*.00032);
     renderer.render(scene,camera);
   }

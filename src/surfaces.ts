@@ -1,16 +1,11 @@
 import * as T from 'three';
-import study from './study.jpg';
+import portraits from './album.jpg';
+import weathered from './wear.jpg';
+import {files} from './papers';
 import atlas from './materials.jpg';
 
-// Sample individual printed images and the exterior from the original artwork.
-const crops: Record<string,number[]> = {
-  calendar:[596,148,705,305],class:[392,213,527,275],family:[1101,105,1173,148],
-  trip:[758,250,842,300],plot:[410,139,513,196],trend:[751,151,850,214],
-  hist:[389,284,461,338],network:[498,293,566,339],pass:[880,277,906,316],
-  memo:[523,140,569,190],yellow:[795,316,840,352],poster:[761,254,841,297]
-};
 export async function makeTextures(){
-  const [photo,materials] = await Promise.all([study,atlas].map(async url=>{
+  const [album,materials,wear] = await Promise.all([portraits,atlas,weathered].map(async url=>{
     const im=new Image(); im.src=url; await im.decode();return im;
   }));
   const maps=new Map<string,T.Texture>();
@@ -23,11 +18,102 @@ export async function makeTextures(){
     maps.set(name,texture);
     return c.getContext('2d')!;
   }
-  for(const [name,rect] of Object.entries(crops)){
-    const [x=0,y=0,u=1,v=1]=rect;
-    const s=photo!.width/1200;
-    const ctx=paint(name);
-    ctx.drawImage(photo!,x*s,y*s,(u-x)*s,(v-y)*s,0,0,512,512);
+  // Dedicated print artwork. Keep the labels and plotted values in the same source as the papers.
+  await Promise.all([document.fonts.load('600 36px Caveat'),document.fonts.load('600 36px Oswald')]);
+  const photo=(c:CanvasRenderingContext2D,ix:number,x:number,y:number,w:number,h:number)=>{
+    const sw=album!.width/2,sh=album!.height/2;
+    c.drawImage(album!,ix%2*sw+3,Math.floor(ix/2)*sh+3,sw-6,sh-6,x,y,w,h);
+  };
+  for (const [i,name] of ['class','family','peaks','trip'].entries()){
+    const c=paint(name,768,512);
+    c.fillStyle='#efe6d5';c.fillRect(0,0,768,512);
+    photo(c,i,12,12,744,488);
+    c.fillStyle='#c48c4e1f';c.fillRect(0,0,768,512);
+  }
+  const poster=paint('poster',640,800);
+  poster.fillStyle='#162b37';poster.fillRect(0,0,640,800);
+  poster.fillStyle='#f9b851';poster.beginPath();poster.arc(320,312,237,0,Math.PI*2);poster.fill();
+  poster.fillStyle='#233038';
+  for(let i=0;i<30;i++){
+    const y=188+14*i;
+    const advance=Math.sin(i*.155)*119;
+    poster.fillRect(43+advance,y,552-advance,1+i*.36);
+  }
+  poster.fillStyle='#ebd9b8';poster.font='600 108px Oswald';poster.fillText('LEM',58,698);
+  poster.font='24px Arial';poster.fillText('1 9 2 1     —     2 0 2 1',64,754);
+  const cal=paint('calendar',640,928);
+  cal.fillStyle='#fff9ea';cal.fillRect(0,0,640,928);
+  photo(cal,2,0,0,640,415);
+  cal.textAlign='center';cal.fillStyle='#191e23';cal.font='bold 54px Arial';cal.fillText('DECEMBER 2026',320,497);
+  for(let d=0;d<7;d++){
+    cal.font='23px Arial';cal.fillText('MTWTFSS'[d]!,67+d*84,554);
+  }
+  for(let d=1;d<=31;d++){
+    const x=67+(d%7)*84,y=626+Math.floor(d/7)*65;
+    cal.fillStyle=d%7===6||[24,25,26].includes(d)?'#b3231a':'#17191a';
+    cal.font='bold 41px Georgia';cal.fillText(String(d),x,y);
+    if(d===15){
+      cal.strokeStyle='#b72214';cal.lineWidth=5;cal.beginPath();cal.ellipse(x,y-15,37,29,-.19,0,Math.PI*2);cal.stroke();
+    }
+  }
+  cal.fillStyle='#b72214';cal.font='600 46px Caveat';cal.fillText('4B — returns',467,894);
+  for(const [name,title,unit] of [
+    ['plot','The younger brothers','IQ points vs. 1962'],
+    ['hist','With help','Practice gain, %'],
+    ['trend','Without help','Relative score, %'],
+    ['network','The next class','Births per woman'],
+  ] as const){
+    const sheet=files.flatMap(f=>f.sheets).find(s=>s.title===title)!;
+    const c=paint(name,640,432);
+    c.fillStyle='#e7e1d4';c.fillRect(0,0,640,432);
+    c.fillStyle='#161d22';c.font='bold 33px Georgia';c.fillText(title,48,57);
+    c.font='21px Arial';c.fillText(unit,48,89);
+    const rows=sheet.rows!;
+    const min=Math.min(0,...rows.map(row=>row[1])),max=Math.max(...rows.map(row=>row[1]));
+    const y=(n:number)=>318-173*(n-min)/(max-min);
+    c.strokeStyle='#26313966';c.lineWidth=2;
+    for(let i=0;i<5;i++){c.beginPath();c.moveTo(52,134+46*i);c.lineTo(588,134+46*i);c.stroke()}
+    rows.forEach(([label,n,value],i)=>{
+      const x=52+(i+.5)*(536/rows.length);
+      c.fillStyle=n<0?'#903920':'#384e57';
+      c.fillRect(x-35,y(0),70,y(n)-y(0));
+      c.fillStyle='#1f2c37';c.textAlign='center';c.font='bold 21px Arial';
+      c.fillText(value,x,y(n)-9);
+      c.font='22px Arial';c.fillText(label,x,356);
+    });
+    c.font='18px Georgia';c.fillText(sheet.cite!,320,403);
+  }
+  for(const [name,lines] of [
+    ['memo',['Field notes','— codebook','— duplicates?','— follow up']],
+    ['yellow',['4B','Letters in','red book.','Check twice!']],
+  ] as const){
+    const c=paint(name,320,320);
+    c.fillStyle='#ead18d';c.fillRect(0,0,320,320);
+    c.fillStyle='#283244';c.font='600 51px Caveat';c.rotate(-.05);
+    lines.forEach((text,i)=>c.fillText(text,25,76+i*65));
+  }
+  const pass=paint('pass',310,430);
+  pass.fillStyle='#d2cebb';pass.fillRect(0,0,310,430);
+  pass.fillStyle='#173956';pass.fillRect(0,0,310,93);
+  pass.fillStyle='#fff';pass.font='600 42px Oswald';pass.fillText('FIELDWORK',36,63);
+  pass.fillStyle='#173956';pass.font='bold 30px Arial';pass.fillText('Marta Wrona',26,200);
+  pass.font='26px Arial';pass.fillText('Warsaw',26,248);
+  for(let i=0;i<45;i++)pass.fillRect(26+i*5,357,1+i%4,40);
+  const mug=paint('mug',512,224);
+  mug.fillStyle='#fcf1d7';mug.fillRect(0,0,512,224);
+  mug.fillStyle='#263855';
+  for(let i=0;i<12;i++)for(let j=0;j<4;j++){
+    mug.beginPath();mug.arc(i*43+19,j*45+44,10,0,Math.PI*2);mug.fill();
+  }
+  mug.fillRect(0,5,512,9);mug.fillRect(0,205,512,6);
+  const label=paint('label',512,128);
+  label.fillStyle='#b3d6d5';label.fillRect(0,0,512,128);label.fillStyle='#0f394a';label.font='600 54px Oswald';label.fillText('WODA',182,82);
+  for(const [i,name] of ['glass','grime','tweed','leather'].entries()){
+    const c=paint(name,768,768),size=wear!.width/2;
+    c.drawImage(wear!,i%2*size+4,Math.floor(i/2)*size+4,size-8,size-8,0,0,768,768);
+    const texture=maps.get(name)!;
+    if(i<2)texture.colorSpace=T.NoColorSpace;
+    texture.wrapS=texture.wrapT=T.MirroredRepeatWrapping;
   }
   const half=materials!.width/2;
   ['oak','wall','floor','rug'].forEach((key,i)=>{
@@ -41,6 +127,12 @@ export async function makeTextures(){
     peg.fillStyle='#e3c9ac';peg.fillRect(x,y+1,3,7);
     peg.fillStyle='#352920';peg.fillRect(x,y,3,7);
   }
+  ['2008–11','4B / 1999','Fieldwork','Codebooks','PISA'].forEach((text,i)=>{
+    const binder=paint('binder'+i,104,300);
+    binder.fillStyle='#efe6cf';binder.fillRect(0,0,104,300);
+    binder.fillStyle='#1f2c40';binder.fillRect(4,17,96,7);binder.fillRect(4,275,96,7);
+    binder.rotate(Math.PI/2);binder.font='600 33px Oswald';binder.fillText(text,42,-40);
+  });
   const books=paint('books');
   ['S. LEM','DIUNA   I','DIUNA   II','HALF-REAL','SCIENCE','SOCIOLOGY'].forEach((name,i)=>{
     const x=i*86;
@@ -53,14 +145,20 @@ export async function makeTextures(){
     books.save();books.translate(x+33,38);books.rotate(Math.PI/2);books.font='bold 33px Georgia';books.fillText(name,0,0);books.restore();
   });
   const book=paint('notebook');
-  book.fillStyle='#97382c';book.fillRect(0,0,512,512);
+  book.drawImage(maps.get('leather')!.image as HTMLCanvasElement,0,0,512,512);
+  book.fillStyle='#b12c1c90';book.fillRect(0,0,512,512);
   book.fillStyle='#431f17';book.fillRect(21,0,6,512);
   book.fillStyle='#d8c29a';book.fillRect(117,83,295,86);
   book.fillStyle='#413024';book.font='italic 31px Georgia';book.fillText('M. Wrona   /   2026',132,136);
   const keys=paint('keys');
   keys.fillStyle='#535156';keys.fillRect(0,0,512,512);
-  keys.fillStyle='#191920';
-  for(let i=0;i<15;i++)for(let j=0;j<6;j++)keys.fillRect(i*34,j*85,30,74);
+  const rows=['·123456789012··','·1234567890-=←','·QWERTYUIOP[]','·ASDFGHJKL;', '·ZXCVBNM,./↑','····     ···←↓→'];
+  keys.font='14px Arial';
+  for(let i=0;i<15;i++)for(let j=0;j<6;j++){
+    keys.fillStyle='#191920';keys.fillRect(i*34,j*85,31,76);
+    keys.fillStyle='#ccc';keys.fillText(rows[j]![i]??'',i*34+7,j*85+38);
+  }
+  keys.fillStyle='#191920';keys.fillRect(136,425,167,76);
   const paper=paint('exam');
   paper.fillStyle='#efeada';paper.fillRect(0,0,512,512);
   paper.fillStyle='#343233';paper.font='bold 25px Georgia';paper.fillText('Mathematics   /   Final exam',38,61);

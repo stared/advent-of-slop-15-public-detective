@@ -39,6 +39,12 @@ audioButton.onclick=()=>{
   audioButton.setAttribute('aria-label',muted?'Enable room sound':'Mute room sound');
 };
 files.forEach((file,i)=>state.actions['paper'+i]={label:file.name,use:()=>openFile(i)});
+for(const [id,file,title] of [
+  ['plot',1,'The younger brothers'],['hist',2,'With help'],['trend',3,'Without help'],['network',5,'The next class']
+] as const){
+  const i=files[file]!.sheets.findIndex(s=>s.title===title);
+  state.actions[id]={label:title,use:()=>openFile(file,i)};
+}
 installDevices(view,state);
 installShelf(view,state);
 play(view,state).catch(error=>{
@@ -52,9 +58,9 @@ function update(){
   if(story.ready&&!state.sealed)calendar.read=false;
   if(state.sealed)state.actions.door!.label='Pass reply under door';
 }
-function openFile(i:number){
+function openFile(i:number,initial=0){
   current=i;
-  page=0;
+  page=initial;
   if(i===0&&story.ready&&state.calendar)page=files[0]!.sheets.length;
   dialog.showModal();
   show();
