@@ -48,3 +48,7 @@ node scripts/geometry.mjs
 clang++ -O3 -ffast-math -std=c++20 scripts/bake.cpp -o /tmp/flat-bake
 /tmp/flat-bake
 ```
+
+## Playing through a build
+
+Run `pnpm build` then `pnpm test` with Google Chrome installed. [Playwright](https://playwright.dev/) drives Chrome through the room using the visible controls. The desktop routes check both orders of discovery, including the recall exercise for players who read the results early. A separate mobile viewport checks touch highlights, paper handling and help. Set `BASE` to test an existing deployment.

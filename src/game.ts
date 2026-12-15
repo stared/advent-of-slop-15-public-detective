@@ -417,6 +417,7 @@ export async function play(view: HTMLElement, state: Controls) {
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));
     renderer.setSize(innerWidth,innerHeight);
+    if(modal())renderer.render(scene,camera);
   }
   resize();window.addEventListener('resize',resize);
   function clear(x:number,z:number){
@@ -464,7 +465,7 @@ export async function play(view: HTMLElement, state: Controls) {
     const previousStep=Math.floor(walk/.59);
     walk+=Math.hypot(pos.x-oldX,pos.z-oldZ);
     if(Math.floor(walk/.59)>previousStep)sound?.step(pos.x> -1.1&&pos.x<1.3&&pos.z>.88&&pos.z<3.86);
-    pos.y=1.51+.009*Math.sin(walk*Math.PI/.59);
+    pos.y=reduceMotion?1.51:1.51+.009*Math.sin(walk*Math.PI/.59);
     sound?.move(pos.x,pos.z,yaw);
     camera.updateMatrixWorld();
     extend=T.MathUtils.damp(extend,drawer?.403:0,11,dt);
@@ -513,4 +514,5 @@ export async function play(view: HTMLElement, state: Controls) {
     renderer.render(scene,camera);
   }
   renderer.setAnimationLoop(frame);
+  canvas.dataset.ready='true';
 }
