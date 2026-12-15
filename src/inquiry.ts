@@ -55,8 +55,7 @@ export function investigation(state: Controls, refresh: () => void) {
     if (!state.letters) return 'The replies on paper are in the red exercise book.';
     if (!state.signed) return 'Return to the calendar. Count each pupil once, even if they wrote and called.';
     if (!prediction) return 'There’s a folded seminar exercise behind the calendar. Make your prediction.';
-    if (!opened)
-      return 'Read “Without help” beside the laptop, then turn it over.';
+    if (!opened) return 'Read “Without help” beside the laptop, then turn it over.';
     return 'Write your reply on the back of “Without help” beside the laptop.';
   }
   function register() {

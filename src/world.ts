@@ -145,6 +145,8 @@ export function buildRoom() {
   box(-2.19, 2.07, 0.98, 0.09, 0.04, 2, trim);
   box(-1.65, 0.755, 0.12, 1.11, 0.05, 0.33, 'oak');
   box(-2.1, 0.755, 1.15, 0.28, 0.05, 1.78, 'oak');
+  box(-1.65, 0.752, -0.169, 1.14, 0.043, 0.245, '#aabbcb');
+  box(-2.342, 0.752, 0.891, 0.245, 0.043, 2.35, '#aabbcb');
   // Window seals, handles and the brass latch.
   for (const x of [-2.108, -1.192]) box(x, 1.598, 0.07, 0.012, 1.698, 0.018, iron);
   for (const y of [0.8, 2.035, 2.104, 2.411]) box(-1.65, y, 0.064, 0.94, 0.011, 0.014, iron);
@@ -308,12 +310,12 @@ export function buildRoom() {
     '#49291b',
   );
   add(new T.TorusGeometry(0.033, 0.008, 8, 24).translate(-0.21, 0.84, 0.397), white);
-  function printout(name:string,x:number,z:number,w:number,d:number,angle:number){
-    id=name;
-    box(x,.781,z,w,.001,d,white,angle);
-    card(x,.782,z,w,d,name,angle,up);
+  function printout(name: string, x: number, z: number, w: number, d: number, angle: number) {
+    id = name;
+    box(x, 0.781, z, w, 0.001, d, white, angle);
+    card(x, 0.782, z, w, d, name, angle, up);
   }
-  printout('paper4',-.852,.602,.196,.133,-.11);
+  printout('paper4', -0.852, 0.602, 0.196, 0.133, -0.11);
   id = '';
   rod([-0.725, 0.787, 0.718], [-0.655, 0.787, 0.486], 0.005, '#82432e');
   rod([-0.737, 0.787, 0.71], [-0.697, 0.787, 0.512], 0.005, '#af8151');
@@ -337,17 +339,69 @@ export function buildRoom() {
   card(0.332, 0.936, 0.2, 0.4, 0.244, 'computer', 0, -0.13);
   id = '';
   ball(0.651, 0.803, 0.337, 0.043, iron, 0.54, 1.43);
-  printout('paper3',.659,.602,.301,.204,-.095);
+  printout('paper3', 0.659, 0.602, 0.301, 0.204, -0.095);
   id = 'bottle';
-  cyl(-1.505, 0.925, 0.158, 0.046, 0.265, '#788d94');
-  cyl(-1.505, 1.077, 0.158, 0.019, 0.042, '#90a4ae', 0.046);
-  cyl(-1.505, 1.11, 0.158, 0.021, 0.025, '#1e395d');
-  for (let i = 0; i < 7; i++) cyl(-1.505, 0.826 + i * 0.031, 0.158, 0.049, 0.006, '#93a9af');
-  cyl(-1.505, 0.926, 0.158, 0.0505, 0.081, 'label')
-    .translate(1.505, -0.926, -0.158)
-    .rotateY(Math.PI)
-    .translate(-1.505, 0.926, 0.158);
-  printout('weather',-1.758,.16,.25,.169,.053);
+  // Blow-moulded PET, dimensions in millimetres. Shallow grooves catch the window.
+  const profile = [
+    [0, 0],
+    [11, 8],
+    [23, 1],
+    [32, 0],
+    [38, 4],
+    [42, 14],
+    [43, 28],
+    [43, 34],
+    [41, 37],
+    [43, 39],
+    [43, 47],
+    [42, 50],
+    [42, 127],
+    [43, 130],
+  ];
+  function ribs(start: number, end: number, radius: (y: number) => number) {
+    for (let y = start; y <= end; y += 5) {
+      const r = radius(y);
+      profile.push([r, y], [r + 0.22, y + 1.6], [r - 0.68, y + 3.4]);
+    }
+  }
+  ribs(133, 188, (y) => 43 - 12 * Math.exp(-(((y - 188) / 16) ** 2)));
+  ribs(193, 273, (y) => 42 - 11 * Math.exp(-(((y - 193) / 13) ** 2)) - 0.11 * (y - 205));
+  profile.push([35, 278], [32, 281], [15, 301], [13, 305], [17, 307], [17, 309], [13, 310], [13, 317]);
+  const pet = new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r! * 0.001, y! * 0.001)),
+    70,
+  );
+  const points = pet.attributes.position!;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      z = points.getZ(i),
+      y = points.getY(i);
+    const a = Math.atan2(x, z);
+    const foot = (1 + Math.cos(5 * a)) * 0.5 * Math.max(0, 1 - y / 0.032);
+    const scale = 1 - 0.19 * foot + 0.005 * Math.sin(a * 6 + y * 76);
+    points.setXYZ(i, x * scale, y + 0.012 * foot, z * scale);
+  }
+  pet.computeVertexNormals();
+  add(pet.translate(-1.505, 0.78, 0.158), 'pet');
+  add(
+    new T.CylinderGeometry(0.043, 0.043, 0.077, 72, 3, true)
+      .rotateY(Math.PI + 0.24)
+      .translate(-1.505, 0.8685, 0.158),
+    'label',
+  );
+  add(
+    new T.CylinderGeometry(0.0367, 0.0417, 0.039, 28, 4, true, -0.48, 1.44).translate(-1.505, 1.029, 0.158),
+    'crest',
+  );
+  cyl(-1.505, 1.101, 0.158, 0.0148, 0.017, '#fafbf5');
+  cyl(-1.505, 1.091, 0.158, 0.015, 0.002, '#dae9e8');
+  const capGrip = new T.CylinderGeometry(0.015, 0.015, 0.014, 144, 1, true);
+  const rim = capGrip.attributes.position!;
+  for (let i = 0; i < rim.count; i++)
+    if ((i % 145) % 2) rim.setXYZ(i, rim.getX(i) * 1.045, rim.getY(i), rim.getZ(i) * 1.045);
+  capGrip.computeVertexNormals();
+  add(capGrip.translate(-1.505, 1.101, 0.158), '#f4f4e9');
+  printout('weather', -1.758, 0.16, 0.25, 0.169, 0.053);
   id = '';
   // Bookcase. The framed photo rests on the board above the gamepad.
   function books(x: number, y: number, z: number, n: number) {

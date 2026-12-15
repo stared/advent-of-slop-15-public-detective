@@ -2,7 +2,7 @@ import * as T from 'three';
 import { sound } from './sound';
 
 const items = {
-  bottle: { label: 'Water bottle', center: [-1.505,.947,.158], pitch:0, yaw:0,distance:.72 },
+  bottle: { label: 'Cisowianka · 1.5 L', center: [-1.505, 0.947, 0.158], pitch: 0, yaw: 0, distance: 0.72 },
   gamepad: { label: 'Spare controller', center: [1.846, 1.46, 0.32], pitch: 0.2, yaw: 0, distance: 0.32 },
   drive: { label: 'Backup drive', center: [-1.922, 0.94, 3.238], pitch: 1.28, yaw: 0, distance: 0.34 },
   adapter: { label: 'Laptop charger', center: [0.8, 0.628, 0.551], pitch: 1.1, yaw: 0, distance: 0.3 },
@@ -60,11 +60,11 @@ export function objects(targets: Record<string, Parts>) {
   };
   panel.onkeydown = (e) => {
     if (e.repeat) return;
-    if (['r','ArrowLeft','ArrowRight'].includes(e.key==='R'?'r':e.key)) turn();
+    if (['r', 'ArrowLeft', 'ArrowRight'].includes(e.key === 'R' ? 'r' : e.key)) turn();
     if (e.key.toLowerCase() === 'e') collect();
   };
   panel.onclose = () => {
-    if(panel.open)return;
+    if (panel.open) return;
     renderer?.setAnimationLoop(null);
     accept = undefined;
   };
@@ -108,11 +108,14 @@ export function objects(targets: Record<string, Parts>) {
     if (!model) {
       model = new T.Group();
       for (const part of targets[id]!) {
-        const material = new T.MeshStandardMaterial({
-          vertexColors: true,
-          map: part.material.map,
-          roughness: 0.56,
-        });
+        const material = part.material.userData.pet
+          ? part.material
+          : new T.MeshStandardMaterial({
+              vertexColors: true,
+              map: part.material.map,
+              alphaTest: part.material.alphaTest,
+              roughness: 0.56,
+            });
         const mesh = new T.Mesh(part.geometry, material);
         mesh.position.fromArray(item.center).negate();
         model.add(mesh);

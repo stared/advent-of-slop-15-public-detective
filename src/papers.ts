@@ -19,7 +19,8 @@ export const files: File[] = [
     name: 'Wall calendar',
     sheets: [
       {
-        title: 'The class of 1999', body:'',
+        title: 'The class of 1999',
+        body: '',
         note: '4B — who’s replied?\n\nLetters in the red notebook.\nRecordings on the drive by the door.\n\nCount each person once!\n\nCharger’s in the top drawer.',
       },
     ],
@@ -239,7 +240,7 @@ export const files: File[] = [
         body: 'A meta-analysis covering 223 studies modelled sperm concentration and total sperm count over time. These estimates concern men unselected by fertility status. Neither measure directly counts births. The study could not assign a cause to the trend.',
         cite: 'Levine et al. · Human Reproduction Update · 2023',
         url: 'https://pubmed.ncbi.nlm.nih.gov/36377604/',
-        note: 'I moved this away from the water sample.',
+        note: 'Check how they recruited the men in each decade.',
       },
       {
         title: 'The next class',
@@ -270,10 +271,23 @@ export const files: File[] = [
 
 // A printed face and its inspection use the same record.
 export const printouts = {
- plot:[1,2], hist:[2,2], trend:[1,1], network:[5,4],
- paper3:[3,0], paper4:[4,1], weather:[4,0],
+  plot: [1, 2],
+  hist: [2, 2],
+  trend: [1, 1],
+  network: [5, 4],
+  paper3: [3, 0],
+  paper4: [4, 1],
+  weather: [4, 0],
 } as const;
 export const binders = [
- ['Dating',5,1],['Reading',1,3],['PISA 22',1,4],['PISA 25',1,5],
- ['Phones',2,1],['Tutors',2,3],['arXiv',3,1],['Links',3,2],['Handsets',5,2],['Fertility',5,3],
+  ['Dating', 5, 1],
+  ['Reading', 1, 3],
+  ['PISA 22', 1, 4],
+  ['PISA 25', 1, 5],
+  ['Phones', 2, 1],
+  ['Tutors', 2, 3],
+  ['arXiv', 3, 1],
+  ['Links', 3, 2],
+  ['Handsets', 5, 2],
+  ['Fertility', 5, 3],
 ] as const;

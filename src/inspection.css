@@ -410,32 +410,85 @@ dialog .dismiss:focus-visible {
   }
 }
 
-.inspection article h2{border:0;letter-spacing:normal;text-transform:none;font:italic 17px Georgia}
-.inspection article h1{font:bold clamp(23px,4vh,32px) Georgia}
-.inspection article[data-paper='calendar']{border:0}
-.inspection article.december{
- width:min(80vw,calc((100dvh - 154px)*.69));aspect-ratio:640/928;
- padding:0;background-color:#f6eddc;container-type:inline-size;
+.inspection article h2 {
+  border: 0;
+  letter-spacing: normal;
+  text-transform: none;
+  font: italic 17px Georgia;
 }
-.december .month,.research .figure{width:100%;display:block;mix-blend-mode:multiply;}
-.december aside{font:600 8cqw/1.16 Caveat;margin:14% 9%}
-.hand:has(.december):before{
- content:'';position:absolute;inset:-1.3% 3% auto;height:3.5%;z-index:1;
- background:repeating-linear-gradient(90deg,transparent 0 3%,#1e211c 3% 3.42%,#76756a 3.42% 3.65%,transparent 3.65% 4%);
- filter:drop-shadow(1px 2px 1px #311b08aa);
+.inspection article h1 {
+  font: bold clamp(23px, 4vh, 32px) Georgia;
 }
-.inspection article.research{
- width:min(90vw,calc((100dvh - 155px)*1.48),740px);aspect-ratio:640/432;
- box-shadow:inset 0 0 44px #673c161c,0 13px 38px #000b;
- background-color:#fffdf6;
+.inspection article[data-paper='calendar'] {
+  border: 0;
 }
-.inspection article.research:has(.figure){padding:0;position:relative}
-.research .comparison{
- position:absolute;top:3%;right:3%;width:35%;margin:0;
- font:600 clamp(14px,2.9dvh,23px)/1 Caveat;
- transform:rotate(3deg)
+.inspection article.december {
+  width: min(80vw, calc((100dvh - 154px) * 0.69));
+  aspect-ratio: 640/928;
+  padding: 0;
+  background-color: #f6eddc;
+  container-type: inline-size;
 }
-.inspection article.research:not(:has(.figure)){background-color:#e9e3d6;padding:4% 7%;min-height:min(380px,100dvh - 148px)}
-.research p{margin:0 0 12px}
-.research aside{margin:5% 2% 0 7%;transform:rotate(-3deg)}
-.inspection article.research a{font:italic 15px Georgia;color:#554b44;text-decoration:none}
+.december .month,
+.research .figure {
+  width: 100%;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.december aside {
+  font: 600 8cqw/1.16 Caveat;
+  margin: 14% 9%;
+}
+.hand:has(.december):before {
+  content: '';
+  position: absolute;
+  inset: -1.3% 3% auto;
+  height: 3.5%;
+  z-index: 1;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 3%,
+    #1e211c 3% 3.42%,
+    #76756a 3.42% 3.65%,
+    transparent 3.65% 4%
+  );
+  filter: drop-shadow(1px 2px 1px #311b08aa);
+}
+.inspection article.research {
+  width: min(90vw, calc((100dvh - 155px) * 1.48), 740px);
+  aspect-ratio: 640/432;
+  box-shadow:
+    inset 0 0 44px #673c161c,
+    0 13px 38px #000b;
+  background-color: #fffdf6;
+}
+.inspection article.research:has(.figure) {
+  padding: 0;
+  position: relative;
+}
+.research .comparison {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  width: 35%;
+  margin: 0;
+  font: 600 clamp(14px, 2.9dvh, 23px)/1 Caveat;
+  transform: rotate(3deg);
+}
+.inspection article.research:not(:has(.figure)) {
+  background-color: #e9e3d6;
+  padding: 4% 7%;
+  min-height: min(380px, 100dvh - 148px);
+}
+.research p {
+  margin: 0 0 12px;
+}
+.research aside {
+  margin: 5% 2% 0 7%;
+  transform: rotate(-3deg);
+}
+.inspection article.research a {
+  font: italic 15px Georgia;
+  color: #554b44;
+  text-decoration: none;
+}

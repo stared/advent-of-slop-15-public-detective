@@ -56,7 +56,7 @@ const hand = dialog.querySelector<HTMLElement>('.hand')!;
 const turn = dialog.querySelector<HTMLButtonElement>('.turn')!;
 const fold = dialog.querySelector<HTMLButtonElement>('.fold')!;
 const close = dialog.querySelector<HTMLButtonElement>('#close')!;
-let objectId='';
+let objectId = '';
 let reverse = false,
   volume = -1,
   turning = false;
@@ -77,7 +77,7 @@ function assign(id: string, file: number, index: number, label?: string) {
     label: label ?? sheet.title,
     use() {
       this.read = true;
-      objectId=id;
+      objectId = id;
       current = file;
       page = index;
       reverse = false;
@@ -94,9 +94,9 @@ assign('paper1', 1, 0, 'Class photograph');
 assign('paper2', 2, 0, 'Red exercise book');
 assign('paper5', 5, 0, 'Family portrait');
 assign('satchel', 6, 0, 'Inside the satchel');
-assign('album',5,0,'Family photograph');
-Object.entries(printouts).forEach(([id,[file,index]])=>assign(id,file,index));
-binders.forEach(([,file, index], i) => assign('file' + i, file, index));
+assign('album', 5, 0, 'Family photograph');
+Object.entries(printouts).forEach(([id, [file, index]]) => assign(id, file, index));
+binders.forEach(([, file, index], i) => assign('file' + i, file, index));
 volumes.forEach(
   (v, i) =>
     (state.actions['volume' + i] = {
@@ -106,7 +106,7 @@ volumes.forEach(
         volume = i;
         reverse = false;
         article.dataset.paper = 'volume';
-        article.classList.remove('answer');
+        article.classList.remove('answer', 'research', 'december');
         article.innerHTML = book(i);
         sound?.paper();
         actions(true, false);
@@ -156,7 +156,7 @@ function show() {
   if (letters) state.letters = true;
   const sheet = files[current]!.sheets[page]!;
   update();
-  const printed=Object.hasOwn(printouts,objectId);
+  const printed = Object.hasOwn(printouts, objectId);
   actions(Boolean(sheet.print || printed || (calendar && !register)), test);
   article.dataset.paper = sheet.print
     ? 'photo'
@@ -170,8 +170,8 @@ function show() {
             ? 'exam'
             : 'report';
   article.classList.toggle('answer', test);
-  article.classList.toggle('december',calendar&&!register);
-  article.classList.toggle('research',printed);
+  article.classList.toggle('december', calendar && !register);
+  article.classList.toggle('research', printed);
   if (sheet.print) {
     article.innerHTML = reverse
       ? `<div class="reverse"><i>${sheet.body}</i><aside>${sheet.note}</aside></div>`
@@ -184,15 +184,27 @@ ${sheet.body}
 ${sheet.note}</p>`;
   } else if (register && !reverse) {
     article.innerHTML = story.register();
-  } else if(calendar){
-    article.innerHTML = reverse ? `<aside>${sheet.note}</aside>` : `<img class="month" alt="December 2026, 15th circled" src="${printedFace('calendar')}">`;
-  } else if(printed){
-    const comparison=exam && story.predicted;
-    if(reverse){
-      article.innerHTML=test?story.finalSheet():`<p>${sheet.body}</p><a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a><aside>${sheet.note}</aside>`;
-    }else{
-      const alt=[sheet.title,sheet.metric,sheet.quote,...(sheet.rows??[]).map(([label,,v])=>label+' '+v),sheet.cite].filter(Boolean).join(' · ');
-      article.innerHTML=`<img class="figure" src="${printedFace(objectId)}" alt="${alt}">${comparison?story.comparison():''}`;
+  } else if (calendar) {
+    article.innerHTML = reverse
+      ? `<aside>${sheet.note}</aside>`
+      : `<img class="month" alt="December 2026, 15th circled" src="${printedFace('calendar')}">`;
+  } else if (printed) {
+    const comparison = exam && story.predicted;
+    if (reverse) {
+      article.innerHTML = test
+        ? story.finalSheet()
+        : `<p>${sheet.body}</p><a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a><aside>${sheet.note}</aside>`;
+    } else {
+      const alt = [
+        sheet.title,
+        sheet.metric,
+        sheet.quote,
+        ...(sheet.rows ?? []).map(([label, , v]) => label + ' ' + v),
+        sheet.cite,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      article.innerHTML = `<img class="figure" src="${printedFace(objectId)}" alt="${alt}">${comparison ? story.comparison() : ''}`;
     }
   } else {
     article.innerHTML = `<h1>${sheet.title}</h1>
@@ -292,11 +304,11 @@ hand.onpointerup = (e) => {
   const dx = e.clientX - startX,
     dy = e.clientY - startY;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) void flip(Math.sign(dx));
-  else if (Math.hypot(dx, dy) < 6 && (!turn.hidden)) void flip();
+  else if (Math.hypot(dx, dy) < 6 && !turn.hidden) void flip();
 };
 dialog.onkeydown = (e) => {
   if (e.target instanceof HTMLTextAreaElement || e.repeat) return;
-  if (['r', 'ArrowLeft', 'ArrowRight'].includes(e.key==='R'?'r':e.key)) {
+  if (['r', 'ArrowLeft', 'ArrowRight'].includes(e.key === 'R' ? 'r' : e.key)) {
     e.preventDefault();
     void flip(e.key === 'ArrowLeft' ? -1 : 1);
   }

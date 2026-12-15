@@ -22,6 +22,8 @@ Inspect the charger or drive, drag to rotate it, then choose Take or press E. Cl
 
 ## Sources
 
+The model and drawn label of the bottle use [Cisowianka’s product range](https://cisowianka.pl/oferta/) as a visual reference. The separate bottled water study makes no claim about this brand.
+
 The flat, disappearance, characters, device contents, background illustrations and handwritten notes are fiction. Figures are transcribed from the following publications. Turn over the loose charts for the study details and source links. The room and close-up share the same printed faces. The evidence cannot establish a cause of societal collapse.
 
 - [Inside the cover — Frank Herbert · Dune · 1965](https://sites.prh.com/dune/read-an-excerpt)

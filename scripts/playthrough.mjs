@@ -39,6 +39,28 @@ async function desktop(early) {
   const click = (s) => p.locator(s).click();
   const check = async (s, pattern) => assert.match(await p.locator(s).innerText(), pattern);
   if (early) {
+    await hit(236, 375);
+    await p.waitForSelector('.controller[open][aria-label*="Cisowianka"]');
+    assert.equal(await p.locator('.take').isVisible(), false);
+    await close();
+    for (const [x, y, title, citation] of [
+      [164, 411, 'Outside', 'WMO'],
+      [356, 447, 'Inside', 'Qian'],
+    ]) {
+      await hit(x, y);
+      assert.ok((await p.locator('article .figure').getAttribute('alt')).startsWith(title));
+      await p.keyboard.press('r');
+      await check('article a', new RegExp(citation));
+      await close();
+    }
+    await turn(900, 310, 144, -10);
+    await hit(588, 270);
+    await p.waitForSelector('.binding.vol2');
+    assert.equal(await p.locator('article.research, article.december').count(), 0);
+    await p.keyboard.press('r');
+    await p.waitForSelector('.binding.open');
+    await close();
+    await turn(900, 310, -144, 10);
     await hit(472, 243);
     await p.waitForSelector('article .print.class');
     await p.keyboard.press('ArrowRight');
@@ -62,10 +84,12 @@ async function desktop(early) {
     await check('.postcards', /Zofia/);
     await close();
     await turn(800, 300, -474, 38);
-    await hit(600,315);
+    await hit(600, 315);
     await close();
-    await hit(600,315);
-    await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
+    await hit(600, 315);
+    await click('.take');
+    await p.waitForSelector('.controller', { state: 'hidden' });
+    await p.waitForTimeout(250);
     await turn(300, 338, 474, -38);
   } else {
     await hit(630, 210);
@@ -81,14 +105,18 @@ async function desktop(early) {
   }
   await hit(870, 511);
   await p.waitForTimeout(450);
-  await hit(900,530);
+  await hit(900, 530);
   await click('.controller .turn');
-  await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
+  await click('.take');
+  await p.waitForSelector('.controller', { state: 'hidden' });
+  await p.waitForTimeout(250);
   if (!early) {
     await p.waitForTimeout(2100);
     await turn(887, 375, -651, -160);
-    await hit(574,318);
-    await click('.take');await p.waitForSelector('.controller',{state:'hidden'});await p.waitForTimeout(250);
+    await hit(574, 318);
+    await click('.take');
+    await p.waitForSelector('.controller', { state: 'hidden' });
+    await p.waitForTimeout(250);
     await p.waitForTimeout(3500);
     await turn(181, 314, 674, -117);
   }
@@ -177,10 +205,10 @@ async function mobile() {
   await drag(110, 62);
   await tap(195, 425);
   await p.waitForTimeout(600);
-  await tap(205,450);
+  await tap(205, 450);
   await act('.take');
   await drag(-584, -24);
-  await tap(196,420);
+  await tap(196, 420);
   await act('.take');
   await drag(474, -38);
   await tap(295, 484);

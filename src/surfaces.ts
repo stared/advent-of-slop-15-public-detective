@@ -1,11 +1,11 @@
 import * as T from 'three';
 import portraits from './album.jpg';
 import weathered from './wear.jpg';
-import { printouts,binders,files } from './papers';
+import { printouts, binders, files } from './papers';
 import atlas from './materials.jpg';
 
-const faces = new Map<string,HTMLCanvasElement>();
-export const printedFace=(name:string)=>faces.get(name)!.toDataURL();
+const faces = new Map<string, HTMLCanvasElement>();
+export const printedFace = (name: string) => faces.get(name)!.toDataURL();
 export async function makeTextures() {
   const [album, materials, wear] = await Promise.all(
     [portraits, atlas, weathered].map(async (url) => {
@@ -89,24 +89,24 @@ export async function makeTextures() {
   cal.fillStyle = '#b72214';
   cal.font = '600 46px Caveat';
   cal.fillText('4B — returns', 467, 894);
-  faces.set('calendar',cal.canvas);
-  for (const [name,[file,index]] of Object.entries(printouts)){
-    const sheet=files[file]!.sheets[index]!;
-    const c = paint(name,1280,864);
-    c.scale(2,2);
-    faces.set(name,c.canvas);
+  faces.set('calendar', cal.canvas);
+  for (const [name, [file, index]] of Object.entries(printouts)) {
+    const sheet = files[file]!.sheets[index]!;
+    const c = paint(name, 1280, 864);
+    c.scale(2, 2);
+    faces.set(name, c.canvas);
     c.fillStyle = '#e7e1d4';
     c.fillRect(0, 0, 640, 432);
     c.fillStyle = '#161d22';
     c.font = 'bold 33px Georgia';
     c.fillText(sheet.title, 48, 57);
     c.font = '21px Arial';
-    c.fillText(sheet.metric!, 48, 89,545);
-    if(!sheet.rows){
-      c.font='bold 86px Georgia';
-      c.fillText(sheet.quote!,48,222);
-      c.font='20px Georgia';
-      c.fillText(sheet.cite!,48,390);
+    c.fillText(sheet.metric!, 48, 89, 545);
+    if (!sheet.rows) {
+      c.font = 'bold 86px Georgia';
+      c.fillText(sheet.quote!, 48, 222);
+      c.font = '20px Georgia';
+      c.fillText(sheet.cite!, 48, 390);
       continue;
     }
     const rows = sheet.rows!;
@@ -116,7 +116,9 @@ export async function makeTextures() {
     c.strokeStyle = '#26313966';
     c.lineWidth = 2;
     c.beginPath();
-    c.moveTo(52,y(0));c.lineTo(588,y(0));c.stroke();
+    c.moveTo(52, y(0));
+    c.lineTo(588, y(0));
+    c.stroke();
     rows.forEach(([label, n, value], i) => {
       const x = 52 + (i + 0.5) * (536 / rows.length);
       c.fillStyle = n < 0 ? '#903920' : '#384e57';
@@ -124,11 +126,11 @@ export async function makeTextures() {
       c.fillStyle = '#1f2c37';
       c.textAlign = 'center';
       c.font = 'bold 21px Arial';
-      if(n<0)c.fillStyle='#fff';
-      c.fillText(value,x,y(n)-9);
-      c.fillStyle='#1f2c37';
+      if (n < 0) c.fillStyle = '#fff';
+      c.fillText(value, x, y(n) - 9);
+      c.fillStyle = '#1f2c37';
       c.font = '22px Arial';
-      c.fillText(label, x, 356,510/rows.length);
+      c.fillText(label, x, 356, 510 / rows.length);
     });
     c.font = '18px Georgia';
     c.fillText(sheet.cite!, 320, 403);
@@ -171,12 +173,68 @@ export async function makeTextures() {
     }
   mug.fillRect(0, 5, 512, 9);
   mug.fillRect(0, 205, 512, 6);
-  const label = paint('label', 512, 128);
-  label.fillStyle = '#b3d6d5';
-  label.fillRect(0, 0, 512, 128);
-  label.fillStyle = '#0f394a';
-  label.font = '600 54px Oswald';
-  label.fillText('WODA', 182, 82);
+  const label = paint('label', 1400, 400);
+  const foil = label.createLinearGradient(0, 0, 0, 400);
+  for (const [at, color] of [
+    [0, '#68bbc0'],
+    [0.09, '#f1faf8'],
+    [0.45, '#e1f4ef'],
+    [0.89, '#a8d7dc'],
+    [1, '#5897a2'],
+  ] as const)
+    foil.addColorStop(at, color);
+  label.fillStyle = foil;
+  label.fillRect(0, 0, 1400, 400);
+  label.fillStyle = '#fefefe';
+  for (const y of [12, 22, 374, 385]) label.fillRect(0, y, 1400, 4);
+  label.textAlign = 'center';
+  label.fillStyle = '#174453';
+  label.font = '600 113px Oswald';
+  label.fillText('CISOWIANKA', 700, 232, 500);
+  label.font = 'bold 31px Georgia';
+  label.fillText('NIEGAZOWANA', 700, 351);
+  label.font = '22px Georgia';
+  label.fillText('NATURALNA WODA MINERALNA', 700, 108);
+  label.fillStyle = '#9e3330';
+  label.beginPath();
+  label.ellipse(700, 270, 77, 18, 0, 0, Math.PI * 2);
+  label.fill();
+  label.fillStyle = 'white';
+  label.font = 'italic 22px Georgia';
+  label.fillText('od 1979', 700, 277);
+  label.fillStyle = '#597884';
+  for (let i = 0; i < 5; i++) label.fillRect(659 + i * 19, 54, 9, 24);
+  label.fillRect(654, 47, 94, 5);
+  label.fillRect(654, 78, 94, 5);
+  const crest = paint('crest', 280, 200);
+  crest.fillStyle = '#cee3e5';
+  crest.strokeStyle = '#ac8064';
+  crest.lineWidth = 5;
+  crest.beginPath();
+  crest.ellipse(140, 100, 131, 94, 0, 0, Math.PI * 2);
+  crest.fill();
+  crest.stroke();
+  crest.drawImage(label.canvas, 635, 35, 130, 54, 63, 57, 154, 65);
+  crest.font = 'italic 31px Georgia';
+  crest.fillStyle = '#942c20';
+  crest.textAlign = 'center';
+  crest.fillText('1979', 140, 158);
+  label.fillStyle = '#244351';
+  label.font = 'bold 36px Arial';
+  label.fillText('1,5 l', 1065, 329);
+  label.font = '21px Arial';
+  [
+    'Cisowianka',
+    'Naturalna woda mineralna',
+    'niegazowana',
+    'Przechowywać w chłodnym',
+    'i zacienionym miejscu.',
+    'Najlepiej spożyć przed końcem:',
+    'patrz nadruk na butelce.',
+  ].forEach((line, i) => label.fillText(line, 230, 75 + 40 * i));
+  for (let i = 0; i < 82; i++) label.fillRect(1130 + i * 3, 105, 1 + ((i * 7) % 5) * 0.44, 144);
+  label.font = '18px Arial';
+  label.fillText('Zwróć butelkę', 1250, 298);
   for (const [i, name] of ['glass', 'grime', 'tweed', 'leather'].entries()) {
     const c = paint(name, 768, 768),
       size = wear!.width / 2;
@@ -220,24 +278,19 @@ export async function makeTextures() {
       peg.fillStyle = '#352920';
       peg.fillRect(x, y, 3, 7);
     }
-  [
-    ...binders.map(([label])=>label),
-    '2008–11',
-    '4B / 1999',
-    'Fieldwork',
-    'Codebooks',
-    'PISA',
-  ].forEach((text, i) => {
-    const binder = paint('binder' + i, 104, 300);
-    binder.fillStyle = '#efe6cf';
-    binder.fillRect(0, 0, 104, 300);
-    binder.fillStyle = '#1f2c40';
-    binder.fillRect(4, 17, 96, 7);
-    binder.fillRect(4, 275, 96, 7);
-    binder.rotate(Math.PI / 2);
-    binder.font = '600 33px Oswald';
-    binder.fillText(text, 42, -40);
-  });
+  [...binders.map(([label]) => label), '2008–11', '4B / 1999', 'Fieldwork', 'Codebooks', 'PISA'].forEach(
+    (text, i) => {
+      const binder = paint('binder' + i, 104, 300);
+      binder.fillStyle = '#efe6cf';
+      binder.fillRect(0, 0, 104, 300);
+      binder.fillStyle = '#1f2c40';
+      binder.fillRect(4, 17, 96, 7);
+      binder.fillRect(4, 275, 96, 7);
+      binder.rotate(Math.PI / 2);
+      binder.font = '600 33px Oswald';
+      binder.fillText(text, 42, -40);
+    },
+  );
   ['S. LEM', 'DIUNA   I', 'DIUNA   II', 'HALF-REAL'].forEach((name, i) => {
     const spine = paint('spine' + i, 120, 560);
     spine.fillStyle = ['#a36b40', '#86352b', '#85312a', '#234860'][i]!;
@@ -278,21 +331,20 @@ export async function makeTextures() {
   const keys = paint('keys');
   keys.fillStyle = '#535156';
   keys.fillRect(0, 0, 512, 512);
-  const rows = [
-    '',
-    '·1234567890-=←',
-    '·QWERTYUIOP[]',
-    '·ASDFGHJKL;',
-    '·ZXCVBNM,./↑',
-    '····     ···←↓→',
-  ];
+  const rows = ['', '·1234567890-=←', '·QWERTYUIOP[]', '·ASDFGHJKL;', '·ZXCVBNM,./↑', '····     ···←↓→'];
   keys.font = '14px Arial';
   for (let i = 0; i < 15; i++)
     for (let j = 0; j < 6; j++) {
       keys.fillStyle = '#191920';
       keys.fillRect(i * 34, j * 85, 31, 76);
       keys.fillStyle = '#ccc';
-      keys.fillText(j===0 ? (['Esc',...Array.from({length:12},(_,k)=>'F'+(k+1)),'Del',''][i]!) : rows[j]![i] ?? '', i * 34 + 7, j * 85 + 38);
+      keys.fillText(
+        j === 0
+          ? ['Esc', ...Array.from({ length: 12 }, (_, k) => 'F' + (k + 1)), 'Del', ''][i]!
+          : (rows[j]![i] ?? ''),
+        i * 34 + 7,
+        j * 85 + 38,
+      );
     }
   keys.fillStyle = '#191920';
   keys.fillRect(136, 425, 167, 76);

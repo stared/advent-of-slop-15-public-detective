@@ -53,10 +53,15 @@ export async function play(view: HTMLElement, state: Controls) {
   sky.wrapS = T.MirroredRepeatWrapping;
   sky.repeat.set(3.92, 1);
   sky.offset.x = 0.18;
-  const panorama = new T.Mesh(
-    new T.CylinderGeometry(11, 11, 11, 80, 1, true),
-    new T.MeshBasicMaterial({ map: sky, side: T.BackSide, color: 0xd9eeff }),
-  );
+  // Preserve the skyline at eye level and continue the lower storeys below the sill.
+  sky.wrapT = T.MirroredRepeatWrapping;
+  const city = new T.CylinderGeometry(11, 11, 33, 80, 30, true);
+  const cityUV = city.attributes.uv!;
+  for (let i = 0; i < cityUV.count; i++) {
+    const v = (cityUV.getY(i) - 0.5) * 3 + 0.5;
+    cityUV.setY(i, v < 0 ? -0.23 * Math.tanh(-v / 0.28) : Math.min(v, 1.13));
+  }
+  const panorama = new T.Mesh(city, new T.MeshBasicMaterial({ map: sky, side: T.BackSide, color: 0xd9eeff }));
   panorama.position.set(0, 2.38, 2.25);
   scene.add(panorama);
   scene.background = new T.Color('#687b8f');
@@ -158,6 +163,31 @@ export async function play(view: HTMLElement, state: Controls) {
       `,
       );
     };
+    if (finish === 'crest') material.alphaTest = 0.5;
+    if (finish === 'pet') {
+      material.userData.pet = true;
+      material.transparent = true;
+      material.side = T.DoubleSide;
+      material.depthWrite = false;
+      material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          vec3 eye=normalize(vViewPosition);
+          vec3 ray=reflect(-eye,normal);
+          float rim=pow(1.-abs(dot(eye,normal)),2.);
+          float pane=smoothstep(.55,.95,-ray.x)*smoothstep(-.4,.15,ray.y);
+          float glint=pow(max(0.,dot(ray,normalize(vec3(.71,.34,.68)))),36.);
+          float strip=pow(max(0.,1.-abs(ray.x+.76)),28.);
+          float shine=.55*pane+.72*glint+.56*strip;
+          outgoingLight=mix(vec3(.064,.31,.36),vec3(.02,.115,.16),rim)
+             +vec3(.75,.95,1.)*shine+emissive;
+          diffuseColor.a=min(.92,.165+.56*rim+.64*shine);
+          #include <opaque_fragment>
+        `,
+        );
+      };
+    }
     if (finish === 'strip' || finish === 'shade') {
       bulbs.push(material);
       material.emissive.setRGB(1, 0.42, 0.12);
@@ -170,13 +200,26 @@ export async function play(view: HTMLElement, state: Controls) {
     const mesh = new T.Mesh(geometry, material);
     geometry.computeBoundingSphere();
     mesh.name = id;
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = finish !== 'pet';
+    if (finish === 'pet') mesh.renderOrder = 2;
     scene.add(mesh);
     if (id) (targets[id] ??= []).push(mesh);
   }
-  const inspect=objects(targets);
-  state.actions.bottle={label:'Water bottle', use(){this.read=true;inspect('bottle')}};
-  state.actions.gamepad={label:'Spare controller',use(){this.read=true;inspect('gamepad')}};
+  const inspect = objects(targets);
+  state.actions.bottle = {
+    label: 'Cisowianka · 1.5 L',
+    use() {
+      this.read = true;
+      inspect('bottle');
+    },
+  };
+  state.actions.gamepad = {
+    label: 'Spare controller',
+    use() {
+      this.read = true;
+      inspect('gamepad');
+    },
+  };
 
   const register = makeRegister(state);
   scene.add(register.sheet);
@@ -328,7 +371,8 @@ export async function play(view: HTMLElement, state: Controls) {
     const expanded = !instructions.hidden && help.getAttribute('aria-expanded') === 'true';
     help.setAttribute('aria-expanded', String(!expanded));
     instructions.hidden = expanded;
-    instructions.innerHTML = controls + '<br>R or ← → turn over · E take · Esc put down<br>' + state.guidance();
+    instructions.innerHTML =
+      controls + '<br>R or ← → turn over · E take · Esc put down<br>' + state.guidance();
     timeout = 0;
   };
   let timeout = 0,
@@ -574,6 +618,7 @@ export async function play(view: HTMLElement, state: Controls) {
       .intersectObjects(blockers, false)
       .find(
         (h) =>
+          (h.object.name !== 'paper3' || !state.sealed) &&
           (h.object.name !== 'adapter' || !state.hasAdapter) &&
           (h.object.name !== 'drive' || !state.hasDrive),
       );
@@ -606,12 +651,12 @@ export async function play(view: HTMLElement, state: Controls) {
       if (!reduceMotion && id === 'door' && state.sealed && !delivered) {
         approachItem(id, new T.Vector3(-1.01, 0.024, 4.3));
       } else {
-        if(id==='adapter'||id==='drive'){
-          inspect(id,()=>{
-            if(!reduceMotion&&hit.distance>1.46)approachItem(id,hit.point);
+        if (id === 'adapter' || id === 'drive') {
+          inspect(id, () => {
+            if (!reduceMotion && hit.distance > 1.46) approachItem(id, hit.point);
             else state.actions[id]!.use();
           });
-        }else state.actions[id].use();
+        } else state.actions[id].use();
         const opened = document.querySelector<HTMLDialogElement>('dialog[open]');
         if (opened && locked()) {
           document.exitPointerLock();
@@ -935,6 +980,7 @@ export async function play(view: HTMLElement, state: Controls) {
             ? 0.13 + 0.07 * Math.sin(now * 0.003)
             : 0.004 + 0.004 * Math.sin(now * 0.002);
       for (const m of meshes) {
+        if (id === 'paper3') m.visible = !state.sealed;
         if (m.material.emissiveMap) continue;
         if (id === 'drive' && state.hasDrive) {
           m.material.emissive.set(0);
