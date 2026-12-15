@@ -19,7 +19,7 @@ export function buildRoom() {
   function box(x:number,y:number,z:number,w:number,h:number,d:number, finish:string, yaw=0, tilt=0, roll=0) {
     const s = z < 1 && y<2.1 && y>.55 ? .018 : .055;
     const transform = (g:T.BufferGeometry) => g.rotateZ(roll).rotateX(tilt).rotateY(yaw).translate(x,y,z);
-    const soft=finish==='tweed'||finish==='leather';
+    const soft=finish==='tweed'||finish==='leather'||finish==='cushion';
     const radius=soft?Math.min(.052,w*.26,h*.26,d*.26):
       Math.min(.006,w*.14,h*.14,d*.14);
     const bevel=radius>=.0013&&Math.max(w,h,d)<2.3&&finish!=='peg';
@@ -44,11 +44,18 @@ export function buildRoom() {
         }
         v.sub(center).normalize();
         normal.setXYZ(i,v.x,v.y,v.z);
-        v.multiplyScalar(radius).add(center);
+        // Soft upholstery bows out between seams.
+        const bulge=soft ? radius*.39*(1-(center.x/half[0])**2)*(1-(center.y/half[1])**2)*(1-(center.z/half[2])**2) : 0;
+        v.multiplyScalar(radius+bulge).add(center);
         pos.setXYZ(i,v.x,v.y,v.z);
       }
     }
-    return add(transform(g),finish,transform(new T.BoxGeometry(w,h,d)));
+    if(soft){
+      // A square shadow proxy would enclose the rolled edges in black.
+      return add(transform(g),finish);
+    }
+    const inset=bevel?radius*.72:0;
+    return add(transform(g),finish,transform(new T.BoxGeometry(w-inset,h-inset,d-inset)));
   }
   function card(x:number,y:number,z:number,w:number,h:number,finish:string,yaw=0,tilt=0,roll=0) {
     return add(new T.PlaneGeometry(w,h,Math.ceil(w/.015),Math.ceil(h/.015)).rotateZ(roll).rotateX(tilt).rotateY(yaw).translate(x,y,z),finish);
@@ -189,17 +196,29 @@ export function buildRoom() {
     const x=-.444+rand()*.05-.025;
     rod([x,.87,.23],[x+rand()*.09-.045,.957+rand()*.09,.2+rand()*.073],.005,pick(colors));
   }
-  cyl(-.264,.838,.397,.05,.116,'mug',.043);
-  cyl(-.264,.897,.397,.044,.002,'#4e3121');
+  // Hollow mug, with a stain where the last portion evaporated.
+  add(new T.CylinderGeometry(.05,.043,.116,32,5,true).translate(-.264,.838,.397),'mug');
+  const inside=new T.CylinderGeometry(.044,.037,.106,32,7,true);
+  const corners=inside.index!.array;
+  for(let i=0;i<corners.length;i+=3){
+    const first=corners[i]!;corners[i]=corners[i+1]!;corners[i+1]=first;
+  }
+  const normals=inside.attributes.normal!;
+  for(let i=0;i<normals.count;i++)normals.setXYZ(i,-normals.getX(i),-normals.getY(i),-normals.getZ(i));
+  add(inside.translate(-.264,.844,.397),'#d0bfa1');
+  cyl(-.264,.79,.397,.038,.003,'#856342');
+  add(new T.TorusGeometry(.04,.0012,6,36).rotateX(Math.PI/2+.033).translate(-.264,.837,.397),'#76553a');
   add(new T.TorusGeometry(.046,.004,8,36).rotateX(Math.PI/2).translate(-.264,.897,.397),white);
-  add(new T.TorusGeometry(.039,.003,8,32).rotateX(Math.PI/2).translate(-.265,.8984,.397),'#291a0d');
+
   add(new T.TorusGeometry(.046,.0014,6,36).rotateX(Math.PI/2).translate(-.326,.7814,.474),'#49291b');
   add(new T.TorusGeometry(.033,.008,8,24).translate(-.21,.84,.397),white);
+  id='paper4';
   for(let i=0;i<3;i++) {
     const x=-.89+i*.044,z=.536+i*.04;
     box(x,.782+i*.002,z,.13,.002,.181,white,-.24+i*.2);
     card(x,.7832+i*.002,z,.12,.17,i===2?'memo':'exam',-.24+i*.2,up);
   }
+  id='';
   rod([-.725,.787,.718],[-.655,.787,.486],.005,'#82432e');
   rod([-.737,.787,.71],[-.697,.787,.512],.005,'#af8151');
   id='paper2';
@@ -356,8 +375,10 @@ export function buildRoom() {
   box(-2.16,1.714,3.117,.043,.909,.79,iron);
   card(-2.132,1.714,3.117,.697,.826,'poster',Math.PI/2);
   // The drive and the family album occupy the low cabinet by the entrance.
+  id='paper5';
   box(-1.986,.93,2.911,.282,.054,.352,'leather');
   card(-1.983,.958,2.911,.166,.134,'family',-Math.PI/2,up);
+  id='';
   for(let i=0;i<4;i++) {
     box(-1.96,.911+.005*i,3.223,.281,.005,.19,white,.05*i);
   }
@@ -387,9 +408,33 @@ export function buildRoom() {
   cyl(1.217,.845,4.06,.016,1.632,brass);
   cyl(1.217,1.673,4.06,.153,.326,'shade',.225);
   // Wrinkles and cushions along the sofa.
-  for(const z of [2.019,3.49])box(1.712,.796,z,.203,.423,.451,'rug',.32,0,-.29);
-  for(let i=0;i<5;i++)box(1.706,.604+i*.031,2.789,.27,.03,.203,pick(colors),i*.133);
-  for(const z of [2.78,2.88,3.54,3.64]){
+  for(const [z,yaw] of [[2.10,.28],[3.49,-.18]] as const)box(1.712,.796,z,.203,.423,.451,'cushion',yaw,0,-.29);
+  for(const [y,r] of [[1.51,.224],[1.835,.154]] as const)
+    add(new T.TorusGeometry(r,.004,6,40).rotateX(Math.PI/2).translate(1.217,y,4.06),brass);
+  id='shelf';
+  for(let i=0;i<4;i++){
+    const a=i*.133,y=.618+i*.034;
+    const cover=pick(colors);
+    box(1.706,y,2.789,.262,.029,.198,'#cab597',a);
+    for(const dy of [-.015,.015])box(1.706,y+dy,2.789,.27,.003,.203,cover,a);
+    box(1.706-.134*Math.cos(a),y,2.789+.134*Math.sin(a),.006,.032,.203,cover,a);
+  }
+  id='';
+  // Folded wool blanket running over the arm and hanging down to the floor.
+  const path = new T.CatmullRomCurve3([
+    [1.737,.631],[1.484,.639],[1.341,.594],[1.302,.426],[1.287,.223],[1.275,.097]
+  ].map(([x,y])=>new T.Vector3(x,y,0)));
+  const throwGeo=new T.PlaneGeometry(1,1,44,40);
+  const pts=throwGeo.attributes.position!;
+  for(let j=0;j<=40;j++)for(let i=0;i<=44;i++){
+    const u=i/44,v=j/40;
+    const p=path.getPoint(v),t=path.getTangent(v);
+    const fold=.017*Math.cos(21*u+v*1.6)+.006*Math.sin(u*48-v*3)+.011*Math.sin(u*10+2*v);
+    pts.setXYZ(j*45+i,p.x+t.y*fold,p.y-t.x*fold+.022*Math.sin(u*9)*v**6,2.298+u*.36+.052*v);
+  }
+  throwGeo.computeVertexNormals();
+  add(throwGeo,'wool');
+  for(const z of [2.767,2.877,3.527,3.637]){
     box(-1.776,.57,z,.043,.114,.015,brass);
     box(-1.793,.57,z,.017,.133,.029,iron);
   }

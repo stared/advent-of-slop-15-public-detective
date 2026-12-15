@@ -121,6 +121,13 @@ export async function makeTextures(){
     ctx.drawImage(materials!,i%2*half+5,Math.floor(i/2)*half+5,half-10,half-10,0,0,768,768);
     maps.get(key)!.wrapS=maps.get(key)!.wrapT=T.MirroredRepeatWrapping;
   });
+  maps.set('cushion',maps.get('rug')!);
+  const wool=paint('wool');
+  wool.drawImage(maps.get('tweed')!.image as HTMLCanvasElement,0,0,512,512);
+  wool.fillStyle='#20587060';wool.fillRect(0,0,512,512);
+  for(const y of [398,410,457,465]){
+    wool.fillStyle='#e6dcb978';wool.fillRect(0,y,512,y===410?34:4);
+  }
   const peg=paint('peg',1024,512);
   peg.fillStyle='#b8a48c';peg.fillRect(0,0,1024,512);
   for(let x=10;x<1024;x+=18)for(let y=10;y<512;y+=20){

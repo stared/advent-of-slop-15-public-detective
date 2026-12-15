@@ -94,6 +94,7 @@ export async function play(view: HTMLElement, state: Controls) {
   for(const [key,geos] of groups){
     const [id='',finish='']=key.split(':');
     const material=new T.MeshLambertMaterial({map:images.get(finish)??null,vertexColors:true});
+    if(finish==='wool')material.side=T.DoubleSide;
     material.onBeforeCompile=shader=>{
       shader.uniforms.circuit=circuit;
       shader.uniforms.wear={value:images.get('grime')!};
@@ -161,7 +162,10 @@ export async function play(view: HTMLElement, state: Controls) {
     const cable=new T.Mesh(geo,new T.MeshLambertMaterial({color:'#211c19'}));
     cable.visible=false;scene.add(cable);cables[id]=cable;
   }
+  const screenGlow=new T.PointLight(0xb9dbff,0,.68);
+  screenGlow.position.set(.332,.913,.331);scene.add(screenGlow);
   state.supply=(id,on)=>{
+    if(id==='laptop')screenGlow.intensity=on?.031:0;
     if(id==='laptop')sound?.power(on);else sound?.click();
     const mat=screens[id]!;
     mat.emissiveMap=on?images.get(id==='phone'?'mobile':'on')!:null;
