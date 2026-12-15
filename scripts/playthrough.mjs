@@ -25,6 +25,10 @@ async function desktop(early) {
     await p.waitForTimeout(200);
   };
   const turn = async (x, y, dx, dy) => {
+    x = 600 + dx / 2;
+    y = 315 + dy / 2;
+    dx = -dx;
+    dy = -dy;
     await p.mouse.move(x, y);
     await p.mouse.down();
     await p.mouse.move(x + dx, y + dy, { steps: 10 });
@@ -143,6 +147,8 @@ async function mobile() {
   const c = await p.context().newCDPSession(p);
   // Several swipes are needed for a half turn in portrait orientation.
   async function drag(dx, dy) {
+    dx = -dx;
+    dy = -dy;
     const n = Math.max(Math.ceil(Math.abs(dx) / 260), 1);
     for (let i = 0; i < n; i++) {
       const x = 195 - dx / n / 2,
@@ -195,10 +201,10 @@ async function camera() {
   // Start each turn slowly. Discarding the movements before the drag
   // threshold would add enough drift to miss the switch after three turns.
   for (const distance of [191, 280, 279]) {
-    await page.mouse.move(900, 315);
+    await page.mouse.move(250, 315);
     await page.mouse.down();
-    for (let i = 1; i <= 6; i++) await page.mouse.move(900 - i, 315);
-    await page.mouse.move(900 - distance, 315, { steps: 10 });
+    for (let i = 1; i <= 6; i++) await page.mouse.move(250 + i, 315);
+    await page.mouse.move(250 + distance, 315, { steps: 10 });
     await page.mouse.up();
   }
   await page.waitForFunction(() => document.querySelector('.hint').textContent === 'Turn room lights off');
@@ -206,6 +212,12 @@ async function camera() {
   await page.waitForFunction(() => document.querySelector('.hint').textContent === 'Turn room lights on');
   await page.keyboard.press('f');
   assert.equal(await page.locator('.light').getAttribute('aria-pressed'), 'true');
+  await page.mouse.click(100, 480);
+  await page.waitForSelector('.view.aiming');
+  await page.mouse.move(220, 480, { steps: 10 });
+  await page.waitForFunction(() => !document.querySelector('.hint').textContent.includes('room lights'));
+  await page.evaluate(() => document.exitPointerLock());
+  await page.waitForSelector('.view:not(.aiming)');
   await page.close();
   console.log('Slow turns, keyboard use and inspection light passed');
 }

@@ -32,7 +32,7 @@ export async function play(view: HTMLElement, state: Controls) {
   const canvas = renderer.domElement;
   canvas.setAttribute(
     'aria-label',
-    'Marta’s study. Walk with WASD, turn with arrow keys or drag, investigate with E or click.',
+    'Marta’s study. Walk with WASD, click empty space for mouse look, Escape releases the mouse, investigate with E or click.',
   );
   canvas.tabIndex = 0;
   view.prepend(canvas);
@@ -605,6 +605,16 @@ export async function play(view: HTMLElement, state: Controls) {
       } else {
         state.actions[id].use();
         const opened = document.querySelector<HTMLDialogElement>('dialog[open]');
+        if (opened && locked()) {
+          document.exitPointerLock();
+          opened.addEventListener(
+            'close',
+            () => {
+              if (document.hasFocus() && !modal()) mouseLook();
+            },
+            { once: true },
+          );
+        }
         if (opened && !reduceMotion) {
           const x = cursor.x * innerWidth * 0.42,
             y = -cursor.y * innerHeight * 0.42;
@@ -646,6 +656,7 @@ export async function play(view: HTMLElement, state: Controls) {
     if (!e.repeat) {
       if (k === 'e' || (k === 'enter' && document.activeElement?.tagName !== 'BUTTON')) use();
       if (k === 'f') lightSwitch();
+      if (k === 'l' && !locked()) mouseLook();
       if (k === 'h') help.click();
       if (k === ' ' && document.activeElement?.tagName !== 'BUTTON') {
         e.preventDefault();
@@ -667,15 +678,42 @@ export async function play(view: HTMLElement, state: Controls) {
     pressed.clear();
     stick.set(0, 0);
   });
+  const locked = () => document.pointerLockElement === canvas;
+  function mouseLook() {
+    canvas.focus();
+    if (!canvas.requestPointerLock) {
+      message('Drag the room or use the arrow keys');
+      return;
+    }
+    canvas.requestPointerLock()?.catch(() => message('Click empty space to resume mouse look'));
+  }
+  document.addEventListener('pointerlockchange', () => {
+    drag = undefined;
+    cursor.set(0, 0);
+    view.classList.toggle('aiming', locked());
+    instructions.hidden = true;
+    if (locked()) message('Click to inspect · Esc releases mouse');
+    else timeout = 0;
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!locked() || modal() || (!e.movementX && !e.movementY)) return;
+    approach.id = '';
+    lookDown = false;
+    yaw -= e.movementX * 0.0026;
+    pitch -= e.movementY * 0.0026;
+    cursor.set(0, 0);
+  });
   function at(e: PointerEvent) {
     cursor.set((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight);
   }
   canvas.onpointerdown = (e) => {
+    if (e.button !== 0 || locked()) return;
     canvas.setPointerCapture(e.pointerId);
     at(e);
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, amount: 0 };
   };
   canvas.onpointermove = (e) => {
+    if (locked()) return;
     if (!drag) {
       at(e);
       return;
@@ -690,16 +728,21 @@ export async function play(view: HTMLElement, state: Controls) {
       drag.y = e.clientY;
       approach.id = '';
       lookDown = false;
-      yaw -= dx * 0.004;
-      pitch -= dy * 0.004;
+      yaw += dx * 0.004;
+      pitch += dy * 0.004;
       cursor.set(0, 0);
       instructions.hidden = true;
     }
   };
   canvas.onpointerup = (e) => {
+    if (locked()) {
+      if (e.button === 0) use();
+      return;
+    }
     if (drag?.id === e.pointerId && drag.amount <= 5) {
       at(e);
-      use();
+      if (e.pointerType === 'mouse' && !pick()?.object.name) mouseLook();
+      else use();
     }
     drag = undefined;
   };
@@ -853,7 +896,7 @@ export async function play(view: HTMLElement, state: Controls) {
     const scanStrength = T.MathUtils.smoothstep(scanTime - now, 0, 650);
     if (scan.getAttribute('aria-pressed') !== String(scanStrength > 0))
       scan.setAttribute('aria-pressed', String(scanStrength > 0));
-    canvas.style.cursor = drag ? 'grabbing' : selected ? 'pointer' : 'grab';
+    canvas.style.cursor = locked() ? 'none' : drag ? 'grabbing' : selected ? 'pointer' : 'crosshair';
     if (
       !lifted &&
       now < timeout &&

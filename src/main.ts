@@ -12,13 +12,14 @@ import { investigation, postcards } from './inquiry';
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `<section class="view">
   <div class="hint" role="status"></div>
-  <div class="instructions"><b>WASD</b> walk　 <b>Drag</b> look　 <b>Click</b> inspect　 <b>Space</b> highlight</div>
+  <div class="instructions"><b>WASD</b> walk　 <b>Click empty space</b> mouse look　 <b>E</b> inspect　 <b>Space</b> highlight</div>
   <button class="help" title="Controls and hint (H)" aria-expanded="false" aria-label="Controls">?</button>
   <button class="light" title="Inspection light (F)" aria-pressed="false" aria-label="Inspection light"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h14v4l-4 5v9H9v-9L5 7zM5 7h14m-7 6v3"/></svg></button>
   <button class="audio" aria-label="Mute room sound" aria-pressed="false">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 10h4l5-4v12l-5-4H4z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg>
   </button>
   <button class="scan" aria-label="Highlight objects" title="Highlight objects (Space)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20"/></svg></button>
+  <div class="reticle" aria-hidden="true"></div>
   <div class="pad"></div>
 </section>
 <dialog aria-label="Papers"><article></article></dialog>`;

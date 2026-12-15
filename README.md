@@ -6,11 +6,11 @@ A first-person 3D mystery for [Public detective, Day 15](https://advent-of-slop.
 
 ![Looking into the study from the entrance](./public/preview.png)
 
-Start with the wall calendar. The rest of the room is open to explore. Your reply stays in the browser’s memory until reload.
+Click empty space or press L for mouse look with a central crosshair. Escape releases the pointer. When unlocked, drag the room or click objects directly. Start with the wall calendar. The rest of the room is open to explore. Your reply stays in the browser’s memory until reload.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Walk and look | WASD and drag or arrow keys | Left pad and drag |
+| Walk and look | WASD and mouse look or arrow keys | Left pad and drag |
 | Inspect | Click or E | Tap |
 | Highlight objects | Space | Scan button |
 | Inspection light | F | Torch button |
