@@ -76,7 +76,7 @@ int main(){
    if(p.z>0&&p.x>-2.202&&p.x<2.202&&p.y>0&&p.y<2.851&&p.z<4.401){
     unsigned seed=i+57;
     auto r=[&](){seed=seed*1664525u+1013904223u;return (seed>>8)/16777216.f;};
-    const int N=20;
+    const int N=36;
     for(int j=0;j<N;j++){
      float u=(j+.5f)/N,w=fmod(j*.618034+.2,1.);
      P* energy=&result;
@@ -88,14 +88,23 @@ int main(){
      direct({-2.27f,.84f+u*1.57f,.06f+w*1.8f},{1.45,2.95,4.35},.87);
      direct({-2.06f+u*.88f,.81f+1.59f*w,-.08f},{1.1,1.82,2.9},.8);
      energy=&lamps;
-     if(p.y<1.997)direct({-.84f+u*1.7f,1.984f,.192f+w*.064f},{1.04,.544,.227},.132);
-     if(p.y<1.255)direct({-.67f+.07f*u,1.247f,.385f+.07f*w},{.24,.115,.049},.085);
-     if(p.z>1.3f)direct({1.17f+u*.094f,1.498f,4.0f+w*.12f},{.69,.314,.121},.32);
+     if(p.y<1.997)direct({-.84f+u*1.7f,1.984f,.192f+w*.064f},{.91,.488,.214},.132);
+     if(p.y<1.255)direct({-.67f+.07f*u,1.247f,.385f+.07f*w},{.18,.086,.038},.085);
+     // Sample the translucent shade across its height, with more light through the ends.
+     float axial=fabsf((p-P{1.217f,1.67f,4.06f}).unit().y);
+     float angle=6.283185f*w;
+     P shade{1.217f+.14f*cosf(angle),1.515f+u*.31f,4.06f+.14f*sinf(angle)};
+     direct(shade,P{.86,.431,.184}*(.56f+.64f*axial),.27f);
+     // Broad virtual emitters approximate first bounce from the ceiling and opposite wall.
+     direct({-1.85f+u*3.7f,2.78f,.6f+w*3.4f},{.48,.327,.20},1.6f);
+     direct({-.64f+u*2.7f,.63f+w*1.95f,3.98f},{1.31,.84,.48},2.4f);
+     energy=&result;
+     direct({-1.88f+u*3.7f,2.77f,.21f+w*2.64f},{.23,.38,.55},1.55f);
      P dir=(n+P{r()*2-1,r()*2-1,r()*2-1}.unit()).unit();
-     if(!blocked(p,dir*.41f)){
+     if(!blocked(p,dir*.17f)){
        const float ao=(.82f+.18f*dir.y)/N;
        result=result+P{.042,.065,.112}*ao;
-       lamps=lamps+P{.125,.089,.057}*ao;
+       lamps=lamps+P{.106,.075,.048}*ao;
      }
     }
    }

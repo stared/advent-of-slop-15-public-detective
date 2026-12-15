@@ -97,21 +97,9 @@ export async function play(view: HTMLElement, state: Controls) {
       for (let j = 0; j < 3; j++) {
         const ambient = (light[offset + j]! / 127.5) ** 2;
         const lamps = (light[offset + 3 + j]! / 127.5) ** 2;
-        const lift =
-          id === 'adapter'
-            ? 0.5
-            : id === 'drawer'
-              ? 0.15
-              : id === 'drive'
-                ? 0.18
-                : /^(volume|file)/.test(id)
-                  ? 0.155
-                  : finish === 'grille'
-                    ? 0.12
-                    : 0;
         albedo[i * 3 + j] = color[j]!;
-        pixels[i * 3 + j] = fixed ? 0.04 : ambient + lift * 0.43;
-        lit[i * 3 + j] = fixed ? 0.5 : lamps + lift;
+        pixels[i * 3 + j] = fixed ? 0.04 : ambient;
+        lit[i * 3 + j] = fixed ? 0.5 : lamps;
       }
       offset += 6;
       if (['wall', 'floor', 'oak', 'rug'].includes(finish)) {
