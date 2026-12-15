@@ -109,6 +109,7 @@ async function desktop(early) {
   if (early) await turn(914, 223, -666, 98);
   else await turn(330, 243, 599, 68);
   await hit(600, 300);
+  if (!early) await p.waitForTimeout(2200);
   await p.keyboard.press('h');
   await check('.instructions', /in the hall/);
   await p.close();

@@ -355,3 +355,5 @@ article figcaption,.ink{font:600 26px/1.1 Caveat;color:#273d5e;transform:rotate(
 article figure+aside{margin:10px 0 16px}
 article[data-paper=satchel]{background-color:#f1e7c5;transform:rotate(2deg);width:min(410px,93vw)}
 article[data-paper=satchel] p{font:600 25px/1.16 Caveat;color:#344768}
+.view button:not(.audio),.pad{transition:opacity .32s ease}
+.view.delivering button:not(.audio),.view.delivering .pad{opacity:.13}

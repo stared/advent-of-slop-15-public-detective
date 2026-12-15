@@ -1,3 +1,4 @@
+import {finishes, reflectionShader} from './reflections';
 import {winter} from './weather';
 import { sound } from './sound';
 import * as T from 'three';
@@ -97,11 +98,12 @@ export async function play(view: HTMLElement, state: Controls) {
     if(finish==='wool')material.side=T.DoubleSide;
     material.onBeforeCompile=shader=>{
       shader.uniforms.circuit=circuit;
+      shader.uniforms.polish={value:finishes[finish]??0};
       shader.uniforms.wear={value:images.get('grime')!};
-      shader.vertexShader='attribute vec3 lampColor,daylight; varying vec2 vSurface; uniform float circuit; varying vec3 vBaked;\n'+shader.vertexShader.replace(
-        '#include <color_vertex>','#include <color_vertex>\n vBaked=daylight+lampColor*circuit; vSurface=position.xy+position.z*vec2(.31,.77);');
+      shader.vertexShader='varying vec3 vRoom; attribute vec3 lampColor,daylight; varying vec2 vSurface; uniform float circuit; varying vec3 vBaked;\n'+shader.vertexShader.replace(
+        '#include <color_vertex>','#include <color_vertex>\n vRoom=(modelMatrix*vec4(position,1.)).xyz; vBaked=daylight+lampColor*circuit; vSurface=position.xy+position.z*vec2(.31,.77);');
       // Baked irradiance modulates indirect light only. The flashlight has its own shadows.
-      shader.fragmentShader='varying vec3 vBaked; varying vec2 vSurface; uniform sampler2D wear;\n'+shader.fragmentShader.replace(
+      shader.fragmentShader=reflectionShader+'varying vec3 vBaked; varying vec2 vSurface; uniform sampler2D wear;\n'+shader.fragmentShader.replace(
         '#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vBaked;');
       shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
         float abrasion = texture2D(wear,vSurface*1.6).r;
@@ -109,6 +111,7 @@ export async function play(view: HTMLElement, state: Controls) {
         float patina = smoothstep(.33,.86,abrasion*.7+flecks*.3);
         outgoingLight *= .87+.34*abrasion;
         outgoingLight += vec3(.38,.34,.275)*patina*(.06+.29*min(vBaked,vec3(1.0)));
+        if(polish>0.)outgoingLight+=glint(inverseTransformDirection(normal,viewMatrix),abrasion);
         #include <opaque_fragment>
       `);
     };
@@ -203,7 +206,20 @@ export async function play(view: HTMLElement, state: Controls) {
   function message(text:string) {
     notice=text;timeout=performance.now()+2600;
   }
-  const letter=new T.Mesh(new T.BoxGeometry(.222,.004,.119),new T.MeshLambertMaterial({color:'#fff8eb'}));
+  const letter=new T.Mesh(new T.BoxGeometry(.21,.003,.104),new T.MeshLambertMaterial({color:'#c0bba9'}));
+  const flap=document.createElement('canvas');
+  flap.width=512;flap.height=256;
+  const paper=flap.getContext('2d')!;
+  const fold=paper.createLinearGradient(0,0,0,256);
+  fold.addColorStop(0,'#d7cdb6');fold.addColorStop(.58,'#fcf3dc');
+  fold.addColorStop(.59,'#998e79');fold.addColorStop(.63,'#e1dac6');fold.addColorStop(1,'#eee4c9');
+  paper.fillStyle=fold;paper.fillRect(0,0,512,256);
+  paper.fillStyle='#283957';paper.font='600 51px Caveat';
+  paper.fillText('4B   /   Marking unit 06',45,92);
+  const texture=new T.CanvasTexture(flap);texture.colorSpace=T.SRGBColorSpace;
+  const face=new T.Mesh(new T.PlaneGeometry(.21,.104),new T.MeshLambertMaterial({map:texture,color:'#cfc8ba'}));
+  face.rotation.x=-Math.PI/2;face.rotation.z=Math.PI;face.position.y=.0016;letter.add(face);
+  letter.rotation.y=-.065;
   letter.visible=false;letter.position.set(-1.01,.036,3.911);scene.add(letter);
   const spillCanvas=document.createElement('canvas');
   spillCanvas.width=256;spillCanvas.height=256;
@@ -231,10 +247,12 @@ export async function play(view: HTMLElement, state: Controls) {
   let footfall=false;
   let startedSlide=false;
   state.actions.door={label:'Knock',use(){
+    if(delivered&&elapsed<6.5)return;
     if(!state.sealed||delivered){sound?.knock();return;}
     delivered=true;state.deliver();
     lookDown=!reduceMotion;
-    elapsed=lookDown?-.76:0;
+    elapsed=lookDown?-.82:0;
+    view.classList.add('delivering');
     this.label='Knock';this.read=true;
   }};
   let drawer=false, extend=0;
@@ -275,6 +293,7 @@ export async function play(view: HTMLElement, state: Controls) {
     const dest=target.clone();
     dest.y=from.y;
     dest.lerp(from,Math.min(1,.79/from.distanceTo(dest)));
+    if(id==='door')dest.set(-1.01,from.y,3.43);
     for(let i=1;i<=16;i++){
       const p=from.clone().lerp(dest,i/16);
       if(!clear(p.x,p.z)){
@@ -288,7 +307,7 @@ export async function play(view: HTMLElement, state: Controls) {
     Object.assign(approach,{id,elapsed:0,yaw,pitch,
       duration:Math.max(.35,dest.distanceTo(from)/1.32),
       turn:Math.atan2(Math.sin(turn),Math.cos(turn)),
-      tilt:Math.atan2(target.y-dest.y,Math.hypot(target.x-dest.x,target.z-dest.z))-pitch});
+      tilt:(id==='door'?-.53:Math.atan2(target.y-dest.y,Math.hypot(target.x-dest.x,target.z-dest.z)))-pitch});
     cursor.set(0,0);
   }
   let lifted:T.Group|undefined, liftTime=0;
@@ -351,7 +370,9 @@ export async function play(view: HTMLElement, state: Controls) {
     help.setAttribute('aria-expanded','false');
     instructions.hidden=true;
     if(id&&state.actions[id]){
-      if(!reduceMotion&&(id==='adapter'||id==='drive')&&hit.distance>1.46){
+      if(!reduceMotion&&id==='door'&&state.sealed&&!delivered){
+        approachItem(id,new T.Vector3(-1.01,.024,4.3));
+      }else if(!reduceMotion&&(id==='adapter'||id==='drive')&&hit.distance>1.46){
         approachItem(id,hit.point);
       }else state.actions[id].use();
     }
@@ -431,7 +452,7 @@ export async function play(view: HTMLElement, state: Controls) {
       !(x>1.17&&z>1.47) && !(x< -1.55 && z>2.2) &&
       Math.hypot(x+.99,z-1.36)>.55;
   }
-  let prev=performance.now();
+  let prev=performance.now(),kneel=0;
   function frame(now:number){
     const dt=Math.min(.06,(now-prev)/1000);prev=now;
     if(modal()){pressed.clear();approach.id='';return}
@@ -444,7 +465,7 @@ export async function play(view: HTMLElement, state: Controls) {
       const desired=Math.atan2(camera.position.x+1.01,z-4.18);
       const delta=desired-yaw;
       yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
-      pitch+=(-Math.atan2(1.37,Math.hypot(camera.position.x+1.01,4.18-z))-pitch)*blend;
+      pitch+=(-Math.atan2(.62,Math.hypot(camera.position.x+1.01,4.18-z))-pitch)*blend;
     }
 
     const move=new T.Vector2(k('d')-k('a')+stick.x,k('s')-k('w')+stick.y).clampLength(0,1);
@@ -463,13 +484,14 @@ export async function play(view: HTMLElement, state: Controls) {
       }
     }
     camera.rotation.set(pitch,yaw,0,'YXZ');
-    if(lookDown&&elapsed<0&&pos.z>3.32)pos.z=T.MathUtils.damp(pos.z,3.32,7,dt);
+
     if(clear(pos.x+move.x,pos.z))pos.x+=move.x;
     if(clear(pos.x,pos.z+move.y))pos.z+=move.y;
     const previousStep=Math.floor(walk/.59);
     walk+=Math.hypot(pos.x-oldX,pos.z-oldZ);
     if(Math.floor(walk/.59)>previousStep)sound?.step(pos.x> -1.1&&pos.x<1.3&&pos.z>.88&&pos.z<3.86);
-    pos.y=reduceMotion?1.51:1.51+.009*Math.sin(walk*Math.PI/.59);
+    kneel=T.MathUtils.damp(kneel,lookDown&&elapsed<6.7?1:0,6,dt);
+    pos.y=reduceMotion?1.51:1.51-.89*kneel+.009*Math.sin(walk*Math.PI/.59);
     sound?.move(pos.x,pos.z,yaw);
     camera.updateMatrixWorld();
     extend=T.MathUtils.damp(extend,drawer?.403:0,11,dt);
@@ -478,18 +500,25 @@ export async function play(view: HTMLElement, state: Controls) {
     }
     if(delivered){
       elapsed+=dt;
+      if(elapsed>=7.32&&elapsed-dt<7.32)view.classList.remove('delivering');
       if(elapsed>=0&&!startedSlide){letter.visible=true;startedSlide=true;sound?.scrape();}
       if(!footfall&&elapsed>1.82){footfall=true;sound?.step(false)}
       // The leading edge disappears first. Leave the trailing edge still for a beat.
-      letter.position.z=3.911+.405*Math.min(1,elapsed/.94)+.22*Math.min(1,Math.max(0,elapsed-3.24)/.54);
-      letter.position.y=Math.max(.006,.036-elapsed*.17);
+      const slide=T.MathUtils.smoothstep(elapsed,0,.94);
+      letter.position.z=3.655+.633*slide+.243*T.MathUtils.smoothstep(elapsed,3.24,3.78);
+      letter.position.x=-1.01-.132*(1-slide);
+      letter.rotation.y=-.034-.11*(1-slide);
+      letter.position.y=Math.max(.006,.144-elapsed*.31);
       if(!lightInHall&&elapsed>2.45){lightInHall=true;sound?.click()}
       if(!reply&&elapsed>3.18){reply=true;sound?.scrape()}
+      if(elapsed>3.8)letter.visible=false;
       if(elapsed>5.28&&elapsed-dt<=5.28)sound?.knock(true);
       const light=T.MathUtils.smoothstep(elapsed,2.44,2.68);
-      hall.intensity=light*.19;
+      const occlusion=T.MathUtils.smoothstep(elapsed,2.77,3.14)-T.MathUtils.smoothstep(elapsed,3.8,4.44);
+      hall.position.x=-1.01-.174*occlusion;
+      hall.intensity=light*(.092-.078*occlusion);
       gap.material.opacity=light;
-      spill.material.opacity=light*(.48+.38*T.MathUtils.smoothstep(elapsed,3.8,4.7));
+      spill.material.opacity=light*(.48-.31*occlusion+.38*T.MathUtils.smoothstep(elapsed,3.8,4.7));
     }
     const power=T.MathUtils.damp(circuit.value,mains?1:0,35,dt);
     circuit.value=power;
@@ -501,9 +530,9 @@ export async function play(view: HTMLElement, state: Controls) {
     scan.setAttribute('aria-pressed',String(scanStrength>0));
     canvas.style.cursor=drag?'grabbing':selected?'pointer':'grab';
     if(!lifted&&now<timeout&&selected&&selected!=='drawer'&&selected!=='adapter'&&selected!=='door')timeout=0;
-    hint.textContent=delivered&&elapsed<6.8?'':help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
+    hint.textContent=delivered&&elapsed<8.5?'':help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
     for(const [id,meshes] of Object.entries(targets)){
-      const hot=id===selected&&!(delivered&&elapsed<6.8);
+      const hot=id===selected&&!(delivered&&elapsed<8.5);
       const intensity=hot?(id==='door'?.024:.115):state.actions[id]?.read?0:id==='drive'||id==='adapter'?.13+.07*Math.sin(now*.003):.004+.004*Math.sin(now*.002);
       for(const m of meshes){
         if(m.material.emissiveMap)continue;
