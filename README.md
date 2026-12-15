@@ -1,32 +1,50 @@
-# My Advent of AI Slop entry
+# The Golden Age
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+A first-person 3D mystery for [Public detective, Day 15](https://advent-of-slop.quesma.com/day/15/). In December 2041 a marking machine returns to the Warsaw flat of a social scientist who once taught school. The calendar stopped fifteen years ago.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Start with the wall calendar. Walk with WASD, turn with a drag or the arrow keys, and click an object or press E to inspect it. Use F for the inspection light. On touchscreens, slide the left pad to walk, drag elsewhere to turn and tap to use objects. Connect the phone and laptop separately to inspect what still works offline. Turn pages with the arrows and put papers down with Escape. After reading all 19 sheets, turn the calendar over. Your answer stays in memory until reload.
 
-## Publishing
+## Sources
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+The flat, disappearance, characters, device contents, background illustrations and handwritten notes are fiction. Figures are transcribed from the following publications. Each printed citation in the game opens its source. The evidence cannot establish a cause of societal collapse.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+- [Inside the cover — Frank Herbert · Dune · 1965](https://sites.prh.com/dune/read-an-excerpt)
+- [A moving average — Trahan et al. · Psychological Bulletin · 2014](https://pubmed.ncbi.nlm.nih.gov/24979188/)
+- [The younger brothers — Bratsberg & Rogeberg · PNAS · 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6042097/)
+- [A short story — World Bank et al. · Learning Poverty · Fig. 6 · 2022](https://thedocs.worldbank.org/en/doc/e52f55322528903b27f1b7e61238e416-0200022022/original/Learning-poverty-report-2022-06-21-final-V7-0-conferenceEdition.pdf#page=31)
+- [The missing marks — OECD · PISA 2022 Results · Vol. I, ch. 5](https://doi.org/10.1787/53f23881-en)
+- [The next sitting — OECD · PISA 2025 Results · Vol. I, Annex A1](https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report/trends-in-reading-scores-over-three-pisa-cycles-2018-2025_3fb6c775.html)
+- [Leave it at the door — Béland & Murphy · Labour Economics · 2016](https://www.lpbeland.com/uploads/7/8/7/5/7875420/lpblabour_1-s2.0-s0927537116300136-main.pdf)
+- [With help — Bastani et al. · PNAS · 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)
+- [A patient tutor — Kestin et al. · Scientific Reports · 2025](https://www.nature.com/articles/s41598-025-97652-6)
+- [Without help — Bastani et al. · PNAS · 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/)
+- [The reading list — arXiv · Annual Report · 2023, pp. 5, 20](https://info.arxiv.org/about/reports/2023_arXiv_annual_report.pdf)
+- [Follow the footnote — Klein et al. · PLOS ONE · 2014](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0115253)
+- [Outside — WMO · State of the Global Climate 2024 · p. 7](https://wmo.int/sites/default/files/2025-03/WMO-1368-2024_en.pdf#page=7)
+- [Inside — Qian et al. · PNAS · 2024](https://pubmed.ncbi.nlm.nih.gov/38190543/)
+- [Where they met — Rosenfeld et al. · Stanford / PNAS · 2019](https://news.stanford.edu/stories/2019/08/online-dating-popular-way-u-s-couples-meet)
+- [The first handset — Myers & Hooper · NBER WP 35310 · Oct 2026 revision](https://www.nber.org/papers/w35310)
+- [Under glass — Levine et al. · Human Reproduction Update · 2023](https://pubmed.ncbi.nlm.nih.gov/36377604/)
+- [The next class — UN DESA · World Population Prospects · 2024](https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2024_wpp_2024_advance_unedited_0.pdf#page=11)
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+The premise draws on [Prospiracy Theories](https://slatestarcodex.com/2019/03/04/prospiracy-theories/) and Stanisław Lem’s *Memoirs Found in a Bathtub*. Typefaces come from [Oswald](https://fontsource.org/fonts/oswald) and [Caveat](https://fontsource.org/fonts/caveat).
 
-## More
+## Marta’s shelf and old PC
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+The purchase dates, ticket and notes are fictional. The shelf is optional. Its dates draw on [Lem’s bibliography](https://www.lem.pl/home/biografia), [the two-volume Polish edition of Dune](https://encyklopediafantastyki.pl/index.php?title=Diuna), [the Polish cinema release of The Matrix](https://www.filmweb.pl/film/Matrix-1999-628) and [Jesper Juul’s Half-Real](https://mitpress.mit.edu/9780262101103/).
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+The laptop lists digital copies of [Amnesia](https://store.steampowered.com/app/57300/), [Dishonored](https://store.steampowered.com/app/205100/), [DOOM](https://store.steampowered.com/app/379720/) and [The Medium](https://store.steampowered.com/app/1293160/), plus [Nicky Case’s free browser game](https://blog.ncase.me/we-become-what-we-behold-a-post-mortem/) and [SOMA from the December 2018 giveaway](https://www.gog.com/forum/general/list_of_free_games_on_gog/post5).
+
+## How it was made
+
+GPT-6 in Codex researched the sources and built the game with TypeScript, [Three.js](https://threejs.org/), CSS, Vite and Web Audio. OpenAI image generation supplied the surface textures, printed photos and Warsaw panorama. The room geometry is procedural. A CPU ray tracer bakes static lighting into vertex colours. A shadow map handles the inspection light. The paper, printed text, graphs and markings are rendered in the browser. The page-turn sound is synthesised. Chrome playthroughs at desktop and phone sizes were used for visual review. Token usage was unavailable in the session.
+
+Run `pnpm install`, `pnpm dev` and `pnpm build`. Vite produces a static site in `dist/`.
+
+After changing the geometry in `src/world.ts`, regenerate `src/light.bin` from the repository root with Node 26 and a C++20 compiler.
 
 ```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
+node scripts/geometry.mjs
+clang++ -O3 -ffast-math -std=c++20 scripts/bake.cpp -o /tmp/flat-bake
+/tmp/flat-bake
 ```

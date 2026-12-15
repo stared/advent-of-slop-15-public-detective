@@ -1,0 +1,319 @@
+import * as T from 'three';
+
+export type V = [number, number, number];
+export type Part = {
+  geo: T.BufferGeometry;
+  proxy: T.BufferGeometry;
+  finish: string;
+  id: string;
+};
+export function buildRoom() {
+  const parts: Part[] = [];
+  let id = '', seed = 8917;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pick = (a: string[]) => a[Math.floor(rand()*a.length)]!;
+  const add = (geo:T.BufferGeometry, finish:string, proxy=geo) => {
+    parts.push({geo,proxy,finish,id});
+    return geo;
+  };
+  function box(x:number,y:number,z:number,w:number,h:number,d:number, finish:string, yaw=0, tilt=0, roll=0) {
+    const s = z < 1 && y<2.1 && y>.55 ? .018 : .055;
+    const steps = (n:number) => Math.ceil(n/s);
+    const transform = (g:T.BufferGeometry) => g.rotateZ(roll).rotateX(tilt).rotateY(yaw).translate(x,y,z);
+    return add(transform(new T.BoxGeometry(w,h,d,steps(w),steps(h),steps(d))),finish,transform(new T.BoxGeometry(w,h,d)));
+  }
+  function card(x:number,y:number,z:number,w:number,h:number,finish:string,yaw=0,tilt=0,roll=0) {
+    return add(new T.PlaneGeometry(w,h,Math.ceil(w/.015),Math.ceil(h/.015)).rotateZ(roll).rotateX(tilt).rotateY(yaw).translate(x,y,z),finish);
+  }
+  const up = -Math.PI/2;
+  function cyl(x:number,y:number,z:number,r:number,h:number,f:string,b=r) {
+    return add(new T.CylinderGeometry(r,b,h,24,Math.ceil(h/.04)).translate(x,y,z),f);
+  }
+  function ball(x:number,y:number,z:number,r:number,f:string,sy=1,sz=1) {
+    return add(new T.SphereGeometry(r,14,9).scale(1,sy,sz).translate(x,y,z),f);
+  }
+  function rod(a:V,b:V,r:number,f:string) {
+    const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p);
+    const g=new T.CylinderGeometry(r,r,v.length(),8);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));
+    add(g.translate(...p.lerp(q,.5).toArray()),f);
+  }
+  const iron='#292829', brass='#b18852', trim='#b4a991', ink='#1c2026', white='#e9dfc9';
+  const colors=['#994734','#513b30','#294956','#989285','#443632','#4f554a','#6e2631','#af8852'];
+  // World units are metres. The desk wall is z = 0.
+  box(0,-.045,2.2,4.4,.09,4.5,'floor');
+  box(.1,.005,2.35,2.5,.009,2.99,'rug',.045);
+  box(0,2.9,2.2,4.5,.1,4.6,'plaster');
+  box(.55,1.425,-.06,3.3,2.85,.12,'wall');
+  box(0,1.425,4.46,4.4,2.85,.12,'wall');
+  box(2.26,1.425,2.2,.12,2.85,4.4,'wall');
+  box(-2.26,1.425,3.18,.12,2.85,2.44,'wall');
+  for(const yy of [.36,2.665]){
+    box(-1.65,yy,-.05,1.1,yy<1?.72:.37,.1,'wall');
+    box(-2.25,yy,.98,.1,yy<1?.72:.37,1.96,'wall');
+  }
+  for(const y of [.73,2.47]){
+    box(-1.65,y,.02,1.12,.08,.14,trim);
+    box(-2.18,y,.98,.14,.08,2,trim);
+  }
+  for(const x of [-2.17,-1.13]) box(x,1.6,.02,.08,1.78,.14,trim);
+  for(const z of [.99,1.94]) box(-2.18,1.6,z,.14,1.78,.07,trim);
+  box(-1.65,2.07,.03,1.03,.04,.09,trim);
+  box(-2.19,2.07,.98,.09,.04,2,trim);
+  box(-1.65,.755,.12,1.11,.05,.33,'oak');
+  box(-2.1,.755,1.15,.28,.05,1.78,'oak');
+  // Window seals, handles and the brass latch.
+  for(const x of [-2.108,-1.192]) box(x,1.598,.07,.012,1.698,.018,iron);
+  for(const y of [.8,2.035,2.104,2.411])box(-1.65,y,.064,.94,.011,.014,iron);
+  box(-1.144,1.42,.105,.041,.092,.032,trim);
+  rod([-1.144,1.42,.114],[-1.144,1.42,.181],.012,iron);
+  rod([-1.144,1.42,.18],[-1.144,1.29,.18],.014,trim);
+  for(const x of [-2.098,-1.19])for(const y of [.831,2.38])box(x,y,.083,.01,.031,.026,brass);
+  for(let i=0;i<26;i++){
+    box(-2.07+i*.036,.375,.104,.029,.55,.125,trim);
+    box(-2.09,.375,.42+i*.052,.12,.55,.042,trim);
+  }
+  for(const y of [.15,.59]) box(-1.62,y,.07,1,.045,.07,trim);
+  for(const x of [-2.18,2.18]) box(x,.063,2.2,.045,.126,4.4,'oak');
+  for(const z of [.025,4.37]) box(0,.063,z,4.4,.126,.05,'oak');
+  // Desk and cabinet.
+  box(.015,.75,.41,2.14,.06,.82,'oak');
+  for(const z of [.1,.73]) box(-.965,.36,z,.052,.72,.052,iron);
+  box(-.965,.035,.42,.05,.06,.68,iron);
+  box(.812,.37,.398,.48,.7,.664,'oak');
+  for(let i=0;i<3;i++){
+    box(.812,.14+i*.193,.741,.462,.18,.025,'oak');
+    box(.812,.19+i*.193,.765,.115,.014,.025,iron);
+  }
+  // Upper drawer extends in front of the cabinet. Its contents travel with it.
+  id='drawer';
+  box(.812,.646,.742,.464,.119,.026,'oak');
+  box(.812,.65,.768,.14,.021,.04,brass);
+  box(.812,.59,.46,.437,.015,.554,iron);
+  for(const x of [.6,1.024])box(x,.641,.46,.014,.112,.55,'oak');
+  id='adapter';
+  box(.8,.628,.551,.123,.057,.091,'#e1ddc8');
+  for(const x of [.79,.81]) rod([x,.62,.595],[x,.62,.627],.003,trim);
+  card(.8,.657,.551,.085,.054,'usb',0,up);
+  id='';
+  // Pegboard and shelf.
+  box(.012,1.507,.05,1.72,.922,.045,'peg');
+  box(.008,2.03,.147,1.95,.056,.294,'oak');
+  box(.01,1.995,.222,1.73,.014,.025,'strip');
+  function pin(x:number,y:number,w:number,h:number,f:string,angle=0) {
+    card(x,y,.083,w,h,f,0,0,angle);
+    ball(x,y+h/2-.012,.091,.009,brass);
+  }
+  id='paper0';pin(.09,1.543,.376,.55,'calendar');id='';
+  id='paper1';pin(-.538,1.46,.46,.239,'class',-.035);id='';
+  pin(-.56,1.76,.39,.244,'plot',.045);
+  pin(-.526,1.18,.34,.19,'hist',.04);
+  pin(-.23,1.743,.18,.178,'memo',-.067);
+  pin(.563,1.746,.408,.25,'trend',-.033);
+  pin(.572,1.409,.35,.19,'trip',.06);
+  pin(.445,1.17,.145,.153,'yellow',-.1);
+  pin(-.226,1.216,.201,.217,'network',-.05);
+  for(const x of [.724,.816])rod([x,1.598,.096],[.78,1.308,.115],.006,'#233753');
+  card(.779,1.233,.12,.126,.164,'pass',0,0,-.04);
+  // Adjustable task light.
+  cyl(-.798,.795,.32,.115,.03,iron);
+  for(const q of [-.018,.018]){
+    rod([-.795+q,.82,.32],[-.93+q,1.133,.203],.009,iron);
+    rod([-.93+q,1.133,.203],[-.635+q,1.341,.42],.009,iron);
+  }
+  ball(-.93,1.133,.203,.027,brass);
+  cyl(-.635,1.306,.42,.042,.092,iron,.125);
+  cyl(-.635,1.256,.42,.115,.008,'strip');
+  cyl(-.635,1.26,.42,.128,.012,brass);
+  // Lamp joints, rubber feet and a braided flex.
+  for(const a of [[-.795,.838,.32],[-.642,1.334,.42]] as V[])ball(...a,.026,brass);
+  for(const x of [-.835,-.766])rod([x,.807,.32],[x,.838,.32],.009,iron);
+  rod([-.865,.799,.313],[-.951,.788,.208],.004,ink);
+  rod([-.951,.788,.208],[-.944,.783,.036],.004,ink);
+  // Ceramic, pencils, papers, work computer.
+  cyl(-.445,.842,.235,.047,.124,'#938571',.041);
+  for(let i=0;i<12;i++){
+    const x=-.444+rand()*.05-.025;
+    rod([x,.87,.23],[x+rand()*.09-.045,.957+rand()*.09,.2+rand()*.073],.005,pick(colors));
+  }
+  cyl(-.264,.838,.397,.05,.116,white,.043);
+  cyl(-.264,.897,.397,.045,.002,'#4e3121');
+  add(new T.TorusGeometry(.033,.008,8,24).translate(-.21,.84,.397),white);
+  for(let i=0;i<3;i++) {
+    const x=-.89+i*.044,z=.536+i*.04;
+    box(x,.782+i*.002,z,.13,.002,.181,white,-.24+i*.2);
+    card(x,.7832+i*.002,z,.12,.17,i===2?'memo':'exam',-.24+i*.2,up);
+  }
+  rod([-.725,.787,.718],[-.655,.787,.486],.005,'#82432e');
+  rod([-.737,.787,.71],[-.697,.787,.512],.005,'#af8151');
+  id='paper2';
+  box(-.115,.802,.614,.234,.035,.296,'#c9b698',-.1);
+  for(const y of [.784,.822])box(-.115,y,.614,.241,.006,.304,'#77291b',-.1);
+  box(-.232,.803,.603,.012,.042,.301,'#611f19',-.1);
+  card(-.115,.8252,.614,.23,.297,'notebook',-.1,up);
+  id='phone';
+  box(-.515,.789,.63,.084,.016,.166,ink,.18);
+  card(-.515,.798,.63,.078,.157,'phoneScreen',.18,up);
+  id='laptop';
+  box(.332,.791,.341,.425,.022,.283,'#747679');
+  card(.332,.803,.304,.403,.164,'keys',0,up);
+  box(.332,.804,.421,.13,.002,.083,'#565458');
+  box(.332,.936,.19,.425,.275,.015,ink,0,-.13);
+  card(.332,.936,.2,.4,.244,'computer',0,-.13);
+  id='';
+  ball(.651,.803,.337,.043,iron,.54,1.43);
+  id='paper3';
+  for(let i=0;i<6;i++) {
+    const x=.587+i*.022,y=.781+i*.003;
+    const a=rand()*.4-.2;
+    box(x,y,.602,.29,.003,.316,white,a);
+    card(x,y+.0016,.602,.285,.313,'exam',a,up);
+  }
+  id='paper4';
+  cyl(-1.505,.925,.158,.046,.265,'#788d94');
+  cyl(-1.505,1.077,.158,.019,.042,'#90a4ae',.046);
+  cyl(-1.505,1.11,.158,.021,.025,'#1e395d');
+  for(let i=0;i<7;i++)cyl(-1.505,.826+i*.031,.158,.049,.006,'#93a9af');
+  card(-1.758,.782,.16,.244,.193,'exam',.053,up);
+  id='';
+  // Bookcase. The framed photo rests on the board above the gamepad.
+  function books(x:number,y:number,z:number,n:number){
+    for(let i=0;i<n;i++){
+      const w=.026+rand()*.041,h=.211+rand()*.11,d=.169+rand()*.063;
+      const color=pick(colors);
+      box(x+w/2,y+h/2,z,w,h,d,color);
+      box(x+w/2,y+h*.17,z+d/2+.001,w*.91,.003,.002,brass);
+      box(x+w/2,y+h*.79,z+d/2+.001,w*.68,.01,.002,trim);
+      x+=w+.003;
+    }
+  }
+  for(const x of [1.144,2.1])box(x,1.26,.224,.042,2.52,.438,'oak');
+  box(1.62,1.25,.04,.96,2.5,.04,'oak');
+  for(let i=0;i<7;i++)box(1.62,.075+i*.402,.226,.92,.032,.42,'oak');
+  for(let i=0;i<2;i++)for(let j=0;j<10;j++){
+    const x=1.219+j*.088;
+    box(x,.258+i*.402,.246,.08,.33,.31,pick([trim,'#493f39','#494745']));
+    box(x,.297+i*.402,.403,.054,.144,.003,white);
+    ball(x,.159+i*.402,.404,.012,ink,1,.4);
+  }
+  books(1.18,.895,.236,16);
+  books(1.18,1.699,.235,8);
+  books(1.18,2.101,.235,16);
+  id='shelf';
+  books(1.18,1.297,.214,9);
+  card(1.388,1.45,.346,.407,.308,'books');
+  box(1.851,1.348,.243,.337,.102,.282,'#685341');
+  for(const s of [-1,1]){
+    ball(1.846+s*.071,1.442,.28,.044,white,1,1.39);
+    ball(1.846+s*.055,1.475,.281,.015,ink);
+  }
+  box(1.846,1.446,.263,.157,.046,.078,white);
+  for(const x of [1.804,1.89])ball(x,1.466,.308,.011,ink);
+  for(const x of [1.784,1.92])ball(x,1.459,.332,.008,ink);
+  for(const x of [1.817,1.901,1.978]){
+    const y=x===1.901?1.622:1.55;
+    ball(x,y,.161,.029,x===1.901?iron:'#8f4129');
+    if(x!==1.901)rod([x,y,.161],[1.901,1.622,.161],.005,trim);
+  }
+  id='paper5';
+  box(1.839,1.836,.312,.384,.273,.041,'oak');
+  card(1.839,1.836,.334,.347,.236,'family');
+  id='';
+  function plant(x:number,y:number,z:number,size:number){
+    cyl(x,y+.094*size,z,.111*size,.188*size,'#824632',.081*size);
+    cyl(x,y+.186*size,z,.12*size,.036*size,'#9b5535');
+    cyl(x,y+.205*size,z,.107*size,.005,'#322314');
+    for(let i=0;i<10;i++){
+      let a:V=[x,y+.2*size,z];
+      const phi=rand()*6.28, h=.05+.12*rand();
+      for(let j=0;j<5;j++){
+        const b:V=[a[0]+Math.cos(phi)*size*.046,a[1]+(h-j*.066)*size,a[2]+Math.sin(phi)*size*.043];
+        rod(a,b,.0025*size,'#604027');
+        if(j>1)ball(b[0],b[1]-.041*size,b[2],.013*size,pick(['#594329','#865a31','#382518']),3.4,.51);
+        a=b;
+      }
+    }
+  }
+  plant(-.76,2.058,.159,.84);
+  plant(.749,2.058,.164,.77);
+  plant(-2.01,.78,.524,1.14);
+  for(let i=0;i<5;i++) box(-.407,2.074+i*.033,.132,.284,.032,.21,pick(colors),rand()*.16);
+  box(.291,2.161,.136,.384,.205,.241,'#786049');
+  box(.291,2.257,.136,.392,.035,.25,'#927152');
+  box(.291,2.173,.261,.11,.026,.004,iron);
+  for(let i=0;i<5;i++){
+    const x=1.763+i*.043;
+    ball(x,1.881+Math.sin(i*1.6)*.035,.175,.017,i%2?iron:'#843723');
+  }
+  // Pushed-aside desk chair.
+  cyl(-.988,.266,1.363,.035,.425,iron);
+  for(let i=0;i<5;i++){
+    const a=6.28*i/5;
+    const x=-.988+Math.cos(a)*.281,z=1.363+Math.sin(a)*.281;
+    rod([-.988,.136,1.363],[x,.073,z],.024,iron);ball(x,.044,z,.042,ink);
+  }
+  box(-.988,.477,1.363,.486,.086,.467,'#433934',.4);
+  box(-.903,.776,1.584,.492,.531,.067,'#333536',.4,.1);
+  box(-.991,.91,1.614,.214,.324,.082,'rug',.4,.1);
+  for(const x of [-1.238,-.771]) {
+    rod([x,.48,1.351],[x,.659,1.351],.018,iron);
+    box(x,.669,1.351,.061,.041,.269,iron,.4);
+  }
+  // Opposite wall, sofa and entrance.
+  box(-1.007,1.06,4.355,1.108,2.12,.071,'oak');
+  for(const x of [-1.554,-.46])box(x,1.08,4.282,.072,2.16,.11,trim);
+  box(-1.007,2.145,4.278,1.16,.078,.115,trim);
+  for(const y of [.57,1.548])box(-1.01,y,4.309,.815,.817,.032,'oak');
+  ball(-.619,1.025,4.233,.041,brass);
+  box(1.795,.256,2.797,.794,.46,2.174,'#504837');
+  box(2.086,.675,2.797,.211,.778,2.18,'#61513f');
+  for(let i=0;i<3;i++){
+    box(1.713,.51,2.149+i*.65,.671,.15,.633,'#74604e');
+    box(1.933,.81,2.149+i*.65,.176,.498,.634,'#79614d',0,0,-.15);
+  }
+  for(const z of [1.788,3.83])box(1.78,.566,z,.814,.397,.169,'#504336');
+  for(const z of [2.26,3.272]){
+    box(2.149,1.788,z,.052,.802,.81,'oak');
+    card(2.119,1.788,z,.715,.703,z<3?'trip':'network',-Math.PI/2);
+  }
+  box(-2.005,.452,3.21,.379,.899,1.56,'oak');
+  for(let i=0;i<4;i++)box(-1.799,.46,2.63+i*.38,.026,.789,.36,'oak');
+  plant(-1.996,.901,3.62,1.3);
+  box(-2.16,1.714,3.117,.043,.909,.79,iron);
+  card(-2.132,1.714,3.117,.697,.826,'poster',Math.PI/2);
+  // The drive and the family album occupy the low cabinet by the entrance.
+  box(-1.986,.93,2.911,.282,.054,.352,'#78412d');
+  card(-1.983,.958,2.911,.166,.134,'family',-Math.PI/2,up);
+  for(let i=0;i<4;i++) {
+    box(-1.96,.911+.005*i,3.223,.281,.005,.19,white,.05*i);
+  }
+  id='drive';
+  box(-1.922,.94,3.238,.154,.038,.102,'#35505b',.15);
+  card(-1.922,.96,3.238,.104,.057,'disk',-Math.PI/2,up);
+  id='';
+  rod([-1.9,.931,3.285],[-1.935,.917,3.418],.004,ink);
+  rod([-1.935,.917,3.418],[-2.045,.91,3.474],.004,ink);
+  box(-2.056,.91,3.478,.04,.013,.018,iron);
+  // Coat rail, satchel and reading light by the door.
+  box(.453,1.81,4.35,1.175,.088,.08,'oak');
+  for(let i=0;i<5;i++) {
+    const x=-.032+i*.246;
+    rod([x,1.81,4.325],[x,1.84,4.21],.011,brass);
+    ball(x,1.841,4.209,.018,brass);
+  }
+  for(const x of [.264,.665])rod([x,1.287,4.234],[.46,1.844,4.2],.013,'#784a36');
+  box(.465,1.145,4.22,.441,.326,.124,'#683c2e');
+  box(.465,1.215,4.148,.45,.171,.025,'#8e6241');
+  for(const x of [.316,.614])box(x,1.133,4.122,.023,.174,.02,brass);
+  box(-.263,1.286,4.308,.115,.115,.045,trim);
+  box(-.263,1.286,4.267,.083,.086,.041,white,0,-.17);
+  cyl(1.217,.032,4.06,.213,.049,iron);
+  cyl(1.217,.845,4.06,.016,1.632,brass);
+  cyl(1.217,1.673,4.06,.153,.326,'#ded1b2',.225);
+  // Wrinkles and cushions along the sofa.
+  for(const z of [2.019,3.49])box(1.712,.796,z,.203,.423,.451,'rug',.32,0,-.29);
+  for(let i=0;i<5;i++)box(1.706,.604+i*.031,2.789,.27,.03,.203,pick(colors),i*.133);
+  // Window-side trim and patina.
+  for (const x of [-2.114,-1.194])box(x,1.428,.079,.011,1.198,.011,trim);
+  return parts;
+}
