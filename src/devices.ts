@@ -11,17 +11,17 @@ const notes = [
   [
     'Seminar',
     'The pendulum',
-    'Ask everyone to draw the path before we run the simulation. Give half the group the AI explanation first. Keep both drawings.',
+    'Have them sketch the path. Give half the group the AI explanation, then ask everyone to draw it again. Keep both drawings.',
   ],
   [
     'Translation',
     'Who did the work?',
-    '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the problem, which answer does the translation invite?',
+    '“Udało mi się.” I managed it. It worked out for me.\n\nI coded the first one as skill and the second as luck. It’s the same recording.',
   ],
   [
     'Climate',
     'One warm year',
-    'Put the Warsaw station readings next to the global series. Keep the baselines visible. How much does the picture change if I start the graph in the year they were born?',
+    'Cover the station names this time. Last year I left Warszawa-Okęcie in the filename.',
   ],
 ];
 

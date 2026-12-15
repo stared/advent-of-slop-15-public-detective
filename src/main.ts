@@ -145,7 +145,7 @@ function show() {
       ? `<div class="reverse"><i>${sheet.body}</i><aside>${sheet.note}</aside></div>`
       : `<div class="print ${sheet.print}" role="img" aria-label="${sheet.title}"></div>`;
   } else if (current === 6) {
-    article.innerHTML = `<time>14 XII</time><p>Ania,
+    article.innerHTML = `<time>14 XII</time><p>Marta,
 
 ${sheet.body}
 
@@ -178,7 +178,7 @@ ${sheet.note}</p>`;
       ${sheet.rows ? chart(sheet.rows) : ''}
       <p>${sheet.body}</p>
       ${sheet.url ? `<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite}</a>` : ''}
-      <aside>${sheet.note}</aside>`;
+      ${sheet.note ? `<aside>${sheet.note}</aside>` : ''}`;
   }
   article.scrollTop = 0;
 }
@@ -191,10 +191,16 @@ function flip(direction = 1) {
     sound?.paper();
     return;
   }
-  stopTurn = turnSheet(hand, article, direction, () => {
-    reverse = !reverse;
-    show();
-  });
+  stopTurn = turnSheet(
+    hand,
+    article,
+    direction,
+    files[current]!.sheets[page]!.print ?? (current === 0 ? 'calendar' : objectId),
+    () => {
+      reverse = !reverse;
+      show();
+    },
+  );
 }
 turn.onclick = () => void flip();
 close.onclick = () => dialog.close();

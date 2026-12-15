@@ -8,12 +8,7 @@ const games = [
     'Played it twice with the seminar. Second time, nobody wanted to take the first picture.',
   ],
   ['2017', 'DOOM (2016)', 'Steam purchase', 'Tried it after marking eighty essays. The music helped.'],
-  [
-    '2018',
-    'SOMA',
-    'GOG giveaway · 29 December',
-    'Downloaded the installer to the old external drive. Keep that copy.',
-  ],
+  ['2018', 'SOMA', 'GOG giveaway · 29 December', 'Ola had to finish it for me.'],
   ['2022', 'The Medium', 'Steam purchase', 'Ola recognised the Kraków streets before I did.'],
 ];
 
@@ -38,7 +33,7 @@ export const volumes = [
     title: 'Pamiętnik znaleziony w wannie',
     publisher: 'Powieść',
     inscription: 'J. Wrona<br>Marta Wrona · Warszawa, 1994',
-    note: 'Dad gave me this when I left for university. He thought the paper plague was the funny part.',
+    note: 'Martuś, oddaj po sesji. Tata, IX 1994',
   },
   {
     label: 'Diuna · I',
@@ -54,7 +49,7 @@ export const volumes = [
     title: 'Diuna',
     publisher: 'II　·　Iskry　1985',
     inscription: 'Antykwariat　 /　 1998',
-    note: 'We went twice. The second time I wanted to know why the machines picked our decade.',
+    note: 'On the tram home we tried to think of a better year. Ola voted for 1997.',
   },
   {
     label: 'Half-Real',
@@ -62,7 +57,7 @@ export const volumes = [
     title: 'Half-Real',
     publisher: 'MIT Press　2005',
     inscription: 'M. Wrona · Sociology<br>Warszawa　 /　 2009',
-    note: 'For the games seminar. Ask them to bring a rule they obeyed even though the game never enforced it.',
+    note: 'Seminar — a rule you kept even after you realised the game would let you break it.',
   },
 ];
 

@@ -5,6 +5,7 @@ import { printouts, binders, files } from './papers';
 import atlas from './materials.jpg';
 
 const faces = new Map<string, HTMLCanvasElement>();
+export const faceCanvas=(name:string)=>faces.get(name)!;
 export const printedFace = (name: string) => faces.get(name)!.toDataURL();
 export async function makeTextures() {
   const [album, materials, wear] = await Promise.all(
@@ -36,6 +37,7 @@ export async function makeTextures() {
   };
   for (const [i, name] of ['class', 'family', 'peaks', 'trip'].entries()) {
     const c = paint(name, 768, 512);
+    faces.set(name,c.canvas);
     c.fillStyle = '#efe6d5';
     c.fillRect(0, 0, 768, 512);
     photo(c, i, 12, 12, 744, 488);
