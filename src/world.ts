@@ -308,7 +308,7 @@ export function buildRoom() {
     '#49291b',
   );
   add(new T.TorusGeometry(0.033, 0.008, 8, 24).translate(-0.21, 0.84, 0.397), white);
-  id = 'paper4';
+  id = 'references';
   for (let i = 0; i < 3; i++) {
     const x = -0.89 + i * 0.044,
       z = 0.536 + i * 0.04;
@@ -355,6 +355,7 @@ export function buildRoom() {
     .translate(1.505, -0.926, -0.158)
     .rotateY(Math.PI)
     .translate(-1.505, 0.926, 0.158);
+  id = 'weather';
   card(-1.758, 0.782, 0.16, 0.244, 0.193, 'exam', 0.053, up);
   id = '';
   // Bookcase. The framed photo rests on the board above the gamepad.
@@ -375,30 +376,87 @@ export function buildRoom() {
   for (let i = 0; i < 7; i++) box(1.62, 0.075 + i * 0.402, 0.226, 0.92, 0.032, 0.42, 'oak');
   for (let i = 0; i < 2; i++)
     for (let j = 0; j < 10; j++) {
+      id = i === 1 ? 'file' + j : '';
       const x = 1.219 + j * 0.088;
       box(x, 0.258 + i * 0.402, 0.246, 0.08, 0.33, 0.31, pick([trim, '#493f39', '#494745']));
       box(x, 0.297 + i * 0.402, 0.403, 0.054, 0.144, 0.003, white);
-      card(x, 0.297 + i * 0.402, 0.406, 0.052, 0.141, 'binder' + (j % 5));
+      card(x, 0.297 + i * 0.402, 0.406, 0.052, 0.141, 'binder' + (i === 1 ? j : 10 + (j % 5)));
       ball(x, 0.159 + i * 0.402, 0.404, 0.012, ink, 1, 0.4);
     }
+  id = '';
   books(1.18, 0.895, 0.236, 16);
   books(1.18, 1.699, 0.235, 8);
   books(1.18, 2.101, 0.235, 16);
-  id = 'shelf';
-  books(1.18, 1.297, 0.214, 9);
-  card(1.388, 1.45, 0.346, 0.407, 0.308, 'books');
-  box(1.851, 1.348, 0.243, 0.337, 0.102, 0.282, '#685341');
-  for (const side of [-1, 1]) {
-    const x = 1.846 + side * 0.069;
-    ball(x, 1.45, 0.32, 0.041, white, 1.15, 1.29);
-    ball(x, 1.461, 0.352, 0.023, ink, 1, 0.62);
-    ball(x, 1.461, 0.369, 0.014, iron, 1, 0.62);
-    box(x, 1.501, 0.31, 0.05, 0.011, 0.036, ink);
+  // Each spine is a separate target with its own jacket, boards and page block.
+  let edgeX = 1.179;
+  for (const [i, [width, height, cloth]] of (
+    [
+      [0.062, 0.253, '#805332'],
+      [0.067, 0.282, '#692b23'],
+      [0.063, 0.282, '#692b23'],
+      [0.057, 0.308, '#1f3a4b'],
+    ] as const
+  ).entries()) {
+    id = 'volume' + i;
+    const x = edgeX + width / 2,
+      y = 1.298 + height / 2,
+      z = 0.399 - i * 0.006;
+    box(x, y, z - 0.106, width - 0.009, height - 0.009, 0.186, '#baaa8c');
+    for (const dir of [-1, 1]) box(x + dir * (width / 2 - 0.002), y, z - 0.102, 0.004, height, 0.202, cloth);
+    box(x, y, z - 0.007, width, height, 0.014, cloth);
+    card(x, y, z + 0.0004, width - 0.002, height - 0.003, 'spine' + i);
+    edgeX += width + 0.003;
   }
-  box(1.846, 1.465, 0.314, 0.144, 0.061, 0.061, white);
-  box(1.846, 1.467, 0.346, 0.046, 0.026, 0.008, iron);
-  for (const x of [1.83, 1.864]) ball(x, 1.445, 0.358, 0.01, ink);
-  for (const x of [1.902, 1.929]) ball(x, 1.476, 0.361, 0.006, '#7d4333');
+  id = '';
+  books(edgeX, 1.297, 0.214, 3);
+  box(1.851, 1.348, 0.243, 0.337, 0.102, 0.282, '#685341');
+  id = 'gamepad';
+  const cx = 1.846;
+  function cap(x: number, y: number, z: number, r: number, d: number, f: string) {
+    add(new T.CylinderGeometry(r * 0.96, r, d, 32).rotateX(Math.PI / 2).translate(cx + x, y, z), f);
+  }
+  // Tapered grips share the same shell in the room and in hand.
+  for (const sign of [-1, 1]) {
+    const x = cx + sign * 0.061;
+    const shell = new T.SphereGeometry(1, 40, 28);
+    const pos = shell.attributes.position!;
+    for (let i = 0; i < pos.count; i++) {
+      const v = pos.getY(i),
+        w = pos.getX(i);
+      pos.setXYZ(
+        i,
+        w * (0.034 + 0.009 * v) - sign * 0.017 * v,
+        v * 0.056,
+        pos.getZ(i) * 0.029 - 0.009 * v * v,
+      );
+    }
+    shell.computeVertexNormals();
+    add(shell.translate(x, 1.456, 0.32), white);
+    box(x - sign * 0.01, 1.509, 0.309, 0.039, 0.013, 0.028, ink, 0, 0, -0.12 * sign);
+    box(x - sign * 0.01, 1.499, 0.294, 0.035, 0.014, 0.026, iron, 0, 0, -0.12 * sign);
+    cap(sign * 0.053, 1.475, 0.345, 0.024, 0.009, '#d7cfc0');
+    cap(sign * 0.028, 1.449, 0.348, 0.017, 0.007, ink);
+    cap(sign * 0.028, 1.449, 0.354, 0.009, 0.012, '#393839');
+    cap(sign * 0.028, 1.449, 0.361, 0.013, 0.006, iron);
+    add(new T.TorusGeometry(0.011, 0.001, 8, 32).translate(cx + sign * 0.028, 1.449, 0.364), '#4a4645');
+    cap(sign * 0.029, 1.489, 0.347, 0.0035, 0.004, iron);
+  }
+  box(cx, 1.47, 0.319, 0.117, 0.063, 0.054, white);
+  box(cx, 1.444, 0.328, 0.085, 0.023, 0.037, ink);
+  box(cx, 1.483, 0.346, 0.044, 0.026, 0.004, '#38383a');
+  box(cx, 1.496, 0.347, 0.037, 0.001, 0.005, '#7aa1bc');
+  cap(0, 1.459, 0.348, 0.005, 0.004, iron);
+  box(cx - 0.053, 1.475, 0.352, 0.032, 0.01, 0.006, ink);
+  box(cx - 0.053, 1.475, 0.352, 0.01, 0.032, 0.006, ink);
+  for (let i = 0; i < 4; i++) {
+    const angle = (Math.PI * i) / 2,
+      x = 0.053 + 0.013 * Math.cos(angle),
+      y = 1.475 + 0.013 * Math.sin(angle);
+    cap(x, y, 0.352, 0.0056, 0.006, ink);
+    cap(x, y, 0.355, 0.002, 0.001, ['#b5664f', '#b6a95f', '#608aaa', '#629a7f'][i]!);
+  }
+  card(cx, 1.465, 0.291, 0.068, 0.028, 'tape', Math.PI, 0, 0.045);
+  id = '';
   for (const x of [1.817, 1.901, 1.978]) {
     const y = x === 1.901 ? 1.622 : 1.55;
     ball(x, y, 0.161, 0.029, x === 1.901 ? iron : '#8f4129');
@@ -501,7 +559,7 @@ export function buildRoom() {
   box(-2.16, 1.714, 3.117, 0.043, 0.909, 0.79, iron);
   card(-2.132, 1.714, 3.117, 0.697, 0.826, 'poster', Math.PI / 2);
   // The drive and the family album occupy the low cabinet by the entrance.
-  id = 'paper5';
+  id = 'album';
   box(-1.986, 0.93, 2.911, 0.282, 0.054, 0.352, 'leather');
   card(-1.983, 0.958, 2.911, 0.166, 0.134, 'family', -Math.PI / 2, up);
   id = '';
@@ -510,7 +568,7 @@ export function buildRoom() {
   }
   id = 'drive';
   box(-1.922, 0.94, 3.238, 0.154, 0.038, 0.102, '#35505b', 0.15);
-  card(-1.922, 0.96, 3.238, 0.104, 0.057, 'disk', -Math.PI / 2, up);
+  card(-1.922, 0.96, 3.238, 0.104, 0.057, 'disk', 0.15, up);
   id = '';
   rod([-1.9, 0.931, 3.285], [-1.935, 0.917, 3.418], 0.004, ink);
   rod([-1.935, 0.917, 3.418], [-2.045, 0.91, 3.474], 0.004, ink);
@@ -545,7 +603,7 @@ export function buildRoom() {
     [1.835, 0.154],
   ] as const)
     add(new T.TorusGeometry(r, 0.004, 6, 40).rotateX(Math.PI / 2).translate(1.217, y, 4.06), brass);
-  id = 'shelf';
+  id = '';
   for (let i = 0; i < 4; i++) {
     const a = i * 0.133,
       y = 0.618 + i * 0.034;

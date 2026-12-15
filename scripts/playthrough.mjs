@@ -42,7 +42,8 @@ async function desktop(early) {
     await hit(472, 243);
     await p.waitForSelector('article .print.class');
     await p.keyboard.press('ArrowRight');
-    await check('article h1', /moving average/);
+    await check('article .reverse', /September 1999/);
+    assert.equal(await p.locator('article button').count(), 0);
     await close();
     await hit(815, 445);
     await check('article h1', /Without help/);
@@ -55,13 +56,16 @@ async function desktop(early) {
     await click('.wake');
     await check('.lockscreen', /No service/);
     await click('.connect');
-    await check('.hardware header', /Disconnected/i);
+    await p.waitForSelector('.hardware .dark');
     await close();
     await hit(573, 452);
     await check('.postcards', /Zofia/);
     await close();
     await turn(800, 300, -474, 38);
-    await hit(600, 315);
+    await hit(600,315);
+    await close();
+    await hit(600,315);
+    await click('.take');
     await turn(300, 338, 474, -38);
   } else {
     await hit(630, 210);
@@ -73,11 +77,14 @@ async function desktop(early) {
   }
   await hit(870, 511);
   await p.waitForTimeout(450);
-  await hit(900, 530);
+  await hit(900,530);
+  await click('.controller .turn');
+  await click('.take');
   if (!early) {
     await p.waitForTimeout(2100);
     await turn(887, 375, -651, -160);
-    await hit(574, 318);
+    await hit(574,318);
+    await click('.take');
     await p.waitForTimeout(2700);
     await turn(181, 314, 674, -117);
   }
@@ -108,13 +115,13 @@ async function desktop(early) {
   await close();
   await hit(...(early ? [815, 445] : [693, 377]));
   await check('.comparison', /Above.*17% lower/);
-  await click('#next');
-  await click('#next');
+  await click('.inspection[open] .turn');
+  await click('.fold');
   assert.equal(await p.locator('textarea').isEditable(), true);
   await p.locator('textarea').fill('Thread a needle.');
-  await click('#next');
+  await click('.fold');
   assert.equal(await p.locator('textarea').isEditable(), false);
-  await click('#next');
+  await click('#close');
   if (early) await turn(914, 223, -666, 98);
   else await turn(330, 243, 599, 68);
   await hit(600, 300);
@@ -166,14 +173,16 @@ async function mobile() {
   await drag(110, 62);
   await tap(195, 425);
   await p.waitForTimeout(600);
-  await tap(205, 450);
+  await tap(205,450);
+  await act('.take');
   await drag(-584, -24);
-  await tap(196, 420);
+  await tap(196,420);
+  await act('.take');
   await drag(474, -38);
   await tap(295, 484);
   await act('.connect');
   await act('.mount');
-  await act('.leave');
+  await act('.electronics .leave');
   await tap(216, 335);
   await act('[data-id="04"]');
   await act('#close');
@@ -185,10 +194,10 @@ async function mobile() {
   await act('#close');
   await drag(110, 62);
   await tap(148, 403);
-  await act('#next');
+  await act('.inspection[open] .turn');
   await p.locator('textarea').fill('Read a map.');
-  await act('#next');
-  await act('#next');
+  await act('.fold');
+  await act('#close');
   await drag(-776, 36);
   await tap(195, 422);
   await act('.help');

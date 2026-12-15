@@ -65,16 +65,14 @@ export function installDevices(room: HTMLElement, state: Controls) {
             <small>Locked　 ·　 USB power only</small>
           </section>`
         : `<section class="battery"><i></i><strong>0%</strong>Battery not charging<button class="wake">Wake phone</button></section>`;
-      panel.innerHTML = `<section class="hardware">
-        <header>${kind} · ${plugged ? (phone ? 'USB power' : 'AC power · Offline') : 'Disconnected'}
-          <button aria-label="Return to room" class="return">×</button></header>
+      panel.innerHTML = `<button class="dismiss leave" title="Put down (Esc)" aria-label="Put down">×</button><section class="hardware" aria-label="${kind}">
         ${plugged ? (phone ? handset : desktop) : '<section class="dark"></section>'}
-        <footer><button class="connect">${plugged ? 'Unplug' : phone ? 'Connect USB cable' : state.hasAdapter ? 'Connect charger & start' : 'Find charger in desk drawer'}</button>
-        <button class="leave">Put down</button></footer>
-      </section>`;
-      panel
-        .querySelectorAll<HTMLButtonElement>('.return, .leave')
-        .forEach((b) => (b.onclick = () => panel.close()));
+      </section>
+      <nav class="commands" aria-label="Device actions">
+        <button class="connect">${plugged ? 'Unplug' : phone ? 'Connect USB cable' : state.hasAdapter ? 'Connect charger & start' : 'Find charger in desk drawer'}</button>
+
+      </nav>`;
+      panel.querySelector<HTMLButtonElement>('.leave')!.onclick = () => panel.close();
       panel.querySelector<HTMLButtonElement>('.connect')!.onclick = () => {
         if (!phone && !state.hasAdapter) {
           panel.close();
@@ -113,7 +111,7 @@ export function installDevices(room: HTMLElement, state: Controls) {
           inspect();
           panel.querySelector<HTMLButtonElement>('.leave')!.focus();
         };
-      panel.querySelectorAll<HTMLButtonElement>('nav button').forEach(
+      panel.querySelectorAll<HTMLButtonElement>('.desktop nav button').forEach(
         (tab, i) =>
           (tab.onclick = () => {
             selected = i;

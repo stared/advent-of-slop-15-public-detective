@@ -217,7 +217,7 @@ export const files: File[] = [
         title: 'A family of four in the mountains',
         print: 'family',
         body: 'Tatry　 /　 August 2012',
-        note: 'Dad learnt to use the timer. The first six are just the three of us and the back of his head.',
+        note: 'Dad made it into this one!',
       },
       {
         title: 'Where they met',

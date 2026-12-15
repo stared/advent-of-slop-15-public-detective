@@ -61,10 +61,6 @@ h2 {
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
-#close {
-  font: 28px/1 Georgia;
-  width: 34px;
-}
 h1 {
   font: 600 clamp(32px, 5.1vh, 46px)/1.15 Oswald;
   margin: 18px 0;
@@ -202,30 +198,6 @@ a:hover {
   border-radius: 29px;
   padding: 17px;
 }
-.hardware header,
-.hardware footer {
-  border: 0;
-  padding: 0 6px;
-  background: none;
-  position: static;
-}
-.hardware header {
-  color: #b8c2c8;
-  font-size: 12px;
-}
-.return {
-  font-size: 25px;
-  width: 36px;
-}
-.hardware footer {
-  padding: 8px 4px 0;
-}
-.hardware .connect {
-  color: #ffdc95;
-}
-.hardware button:hover {
-  text-decoration: underline;
-}
 .dark,
 .battery,
 .desktop {
@@ -328,40 +300,6 @@ a:hover {
 .lockscreen p {
   margin: auto 0 16px;
   font: 15px/1.4 system-ui;
-}
-.shelf-paper header button {
-  font: 28px/1 Georgia;
-  width: 34px;
-}
-.shelf-paper nav {
-  display: flex;
-  gap: 4px;
-  margin: 16px -5px;
-  flex-wrap: wrap;
-}
-.shelf-paper nav button {
-  flex: auto;
-  padding: 10px 6px;
-  font: 600 16px/1.2 Oswald;
-  color: #faf0d7;
-  background: #534839 url('./grain.svg');
-  border-radius: 2px;
-  box-shadow:
-    inset 0 3px 4px #fff3,
-    inset 0 -4px 5px #0005,
-    0 2px 3px #0003;
-}
-.shelf-paper nav button:nth-child(2),
-.shelf-paper nav button:nth-child(3) {
-  background-color: #793829;
-}
-.shelf-paper nav button:nth-child(4) {
-  background-color: #2d4857;
-}
-.shelf-paper nav button[aria-pressed='true'] {
-  transform: translateY(-4px);
-  outline: 1px solid #392e22;
-  outline-offset: 1px;
 }
 .ticket {
   width: fit-content;
@@ -712,21 +650,6 @@ article[data-paper='family'] {
 article:focus {
   outline: none;
 }
-#notes {
-  opacity: 0.77;
-  font-size: 12px;
-}
-article[data-paper] footer {
-  position: sticky;
-  bottom: -18px;
-  background: #f2eee3 url('./grain.svg');
-  z-index: 1;
-}
-@media (max-width: 600px) {
-  article[data-paper] footer {
-    bottom: 0;
-  }
-}
 @media (max-height: 700px) {
   article {
     padding-top: 18px;
@@ -847,10 +770,21 @@ article :focus-visible,
   }
 }
 .aiming .reticle {
- position:absolute;z-index:2;left:50%;top:50%;width:17px;height:17px;
- transform:translate(-50%,-50%);pointer-events:none;
- background:linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat,linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat;
- mask:radial-gradient(circle,transparent 3px,#000 3.5px);
- filter:drop-shadow(0 1px 2px #000);
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  mask: radial-gradient(circle, transparent 3px, #000 3.5px);
+  filter: drop-shadow(0 1px 2px #000);
 }
-.aiming.delivering .reticle,.aiming button{visibility:hidden}
+.aiming.delivering .reticle,
+.aiming button {
+  visibility: hidden;
+}

@@ -15,10 +15,10 @@ Click empty space or press L for mouse look with a central crosshair. Escape rel
 | Highlight objects | Space | Scan button |
 | Inspection light | F | Torch button |
 | Controls and a hint | H | Question mark |
-| Turn pages | Left and right arrows | Page buttons |
+| Turn a photo or open a book | R, click or drag | Tap or swipe |
 | Put down | Escape | × |
 
-Selecting the charger, drive or final delivery from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.
+Inspect the charger or drive, drag to rotate it, then choose Take or press E. Closing the inspection leaves the item in place. Taking an item or delivering a reply from a distance moves you closer. Steer to interrupt this or use your system’s reduced motion preference to disable it.
 
 ## Sources
 
@@ -47,7 +47,7 @@ The premise draws on [Prospiracy Theories](https://slatestarcodex.com/2019/03/04
 
 ## Marta’s shelf and old PC
 
-The purchase dates, ticket and notes are fictional. The shelf is optional. Its dates draw on [Lem’s bibliography](https://www.lem.pl/home/biografia), [the two-volume Polish edition of Dune](https://encyklopediafantastyki.pl/index.php?title=Diuna), [the Polish cinema release of The Matrix](https://www.filmweb.pl/film/Matrix-1999-628) and [Jesper Juul’s Half-Real](https://mitpress.mit.edu/9780262101103/).
+The purchase dates, ticket and notes are fictional. The four volumes open individually. The controller turns over to reveal its label. The upper row of binders holds the research papers. Its dates draw on [Lem’s bibliography](https://www.lem.pl/home/biografia), [the two-volume Polish edition of Dune](https://encyklopediafantastyki.pl/index.php?title=Diuna), [the Polish cinema release of The Matrix](https://www.filmweb.pl/film/Matrix-1999-628) and [Jesper Juul’s Half-Real](https://mitpress.mit.edu/9780262101103/).
 
 The laptop lists digital copies of [Amnesia](https://store.steampowered.com/app/57300/), [Dishonored](https://store.steampowered.com/app/205100/), [DOOM](https://store.steampowered.com/app/379720/) and [The Medium](https://store.steampowered.com/app/1293160/), plus [Nicky Case’s free browser game](https://blog.ncase.me/we-become-what-we-behold-a-post-mortem/) and [SOMA from the December 2018 giveaway](https://www.gog.com/forum/general/list_of_free_games_on_gog/post5).
 

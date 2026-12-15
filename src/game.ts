@@ -1,3 +1,4 @@
+import { objects } from './objects';
 import { finishes, reflectionShader } from './reflections';
 import { makeRegister } from './register';
 import { winter } from './weather';
@@ -173,6 +174,9 @@ export async function play(view: HTMLElement, state: Controls) {
     scene.add(mesh);
     if (id) (targets[id] ??= []).push(mesh);
   }
+  const inspect=objects(targets);
+  state.actions.gamepad={label:'Spare controller',use(){this.read=true;inspect('gamepad')}};
+
   const register = makeRegister(state);
   scene.add(register.sheet);
   targets.paper0!.push(register.sheet);
@@ -305,7 +309,7 @@ export async function play(view: HTMLElement, state: Controls) {
     scene.add(cable);
   };
   state.actions.drive = {
-    label: 'Pick up backup drive',
+    label: 'Backup drive',
     use() {
       lift('drive');
       driveShadow.visible = false;
@@ -444,11 +448,11 @@ export async function play(view: HTMLElement, state: Controls) {
       drawer = !drawer;
       sound?.drawer(drawer);
       this.label = drawer ? 'Close drawer' : 'Open drawer';
-      if (drawer && !state.hasAdapter) message('A charger. Take it from the drawer.');
+      if (drawer && !state.hasAdapter) message('Laptop charger');
     },
   };
   state.actions.adapter = {
-    label: 'Take laptop charger',
+    label: 'Laptop charger',
     use() {
       lift('adapter');
       state.hasAdapter = true;
@@ -600,10 +604,13 @@ export async function play(view: HTMLElement, state: Controls) {
     if (id && state.actions[id]) {
       if (!reduceMotion && id === 'door' && state.sealed && !delivered) {
         approachItem(id, new T.Vector3(-1.01, 0.024, 4.3));
-      } else if (!reduceMotion && (id === 'adapter' || id === 'drive') && hit.distance > 1.46) {
-        approachItem(id, hit.point);
       } else {
-        state.actions[id].use();
+        if(id==='adapter'||id==='drive'){
+          inspect(id,()=>{
+            if(!reduceMotion&&hit.distance>1.46)approachItem(id,hit.point);
+            else state.actions[id]!.use();
+          });
+        }else state.actions[id].use();
         const opened = document.querySelector<HTMLDialogElement>('dialog[open]');
         if (opened && locked()) {
           document.exitPointerLock();

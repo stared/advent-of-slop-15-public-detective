@@ -215,7 +215,23 @@ export async function makeTextures() {
       peg.fillStyle = '#352920';
       peg.fillRect(x, y, 3, 7);
     }
-  ['2008–11', '4B / 1999', 'Fieldwork', 'Codebooks', 'PISA'].forEach((text, i) => {
+  [
+    'Flynn',
+    'Reading',
+    'PISA 22',
+    'PISA 25',
+    'Phones',
+    'Tutors',
+    'arXiv',
+    'Links',
+    'Births',
+    'Health',
+    '2008–11',
+    '4B / 1999',
+    'Fieldwork',
+    'Codebooks',
+    'PISA',
+  ].forEach((text, i) => {
     const binder = paint('binder' + i, 104, 300);
     binder.fillStyle = '#efe6cf';
     binder.fillRect(0, 0, 104, 300);
@@ -226,27 +242,32 @@ export async function makeTextures() {
     binder.font = '600 33px Oswald';
     binder.fillText(text, 42, -40);
   });
-  const books = paint('books');
-  ['S. LEM', 'DIUNA   I', 'DIUNA   II', 'HALF-REAL', 'SCIENCE', 'SOCIOLOGY'].forEach((name, i) => {
-    const x = i * 86;
-    books.fillStyle = ['#956038', '#76332e', '#77342a', '#193347', '#a48861', '#302521'][i]!;
-    books.fillRect(x, 0, 86, 512);
-    const gradient = books.createLinearGradient(x, 0, x + 86, 0);
-    gradient.addColorStop(0, '#000c');
-    gradient.addColorStop(0.24, '#ffeaca25');
-    gradient.addColorStop(1, '#0009');
-    books.fillStyle = gradient;
-    books.fillRect(x, 0, 86, 512);
-    books.fillStyle = '#d3b88a';
-    books.fillRect(x + 10, 435, 66, 2);
-    books.fillRect(x + 10, 439, 66, 2);
-    books.save();
-    books.translate(x + 33, 38);
-    books.rotate(Math.PI / 2);
-    books.font = 'bold 33px Georgia';
-    books.fillText(name, 0, 0);
-    books.restore();
+  ['S. LEM', 'DIUNA   I', 'DIUNA   II', 'HALF-REAL'].forEach((name, i) => {
+    const spine = paint('spine' + i, 120, 560);
+    spine.fillStyle = ['#a36b40', '#86352b', '#85312a', '#234860'][i]!;
+    spine.fillRect(0, 0, 120, 560);
+    const roll = spine.createLinearGradient(0, 0, 120, 0);
+    roll.addColorStop(0, '#0009');
+    roll.addColorStop(0.21, '#fff2');
+    roll.addColorStop(0.8, '#0001');
+    roll.addColorStop(1, '#0009');
+    spine.fillStyle = roll;
+    spine.fillRect(0, 0, 120, 560);
+    spine.fillStyle = '#ffde9e';
+    for (const y of [26, 35, 497, 506]) spine.fillRect(9, y, 102, 3);
+    spine.translate(40, 70);
+    spine.rotate(Math.PI / 2);
+    spine.font = 'bold 64px Georgia';
+    spine.fillText(name, 0, 0, 413);
   });
+  const tape = paint('tape', 512, 216);
+  tape.fillStyle = '#eddcaa';
+  tape.fillRect(0, 0, 512, 216);
+  tape.font = '600 88px Caveat';
+  tape.fillStyle = '#172c50';
+  tape.fillText('P2   /   Ola', 56, 102);
+  tape.font = '600 65px Caveat';
+  tape.fillText('Marta – mapa', 64, 178);
   const book = paint('notebook');
   book.drawImage(maps.get('leather')!.image as HTMLCanvasElement, 0, 0, 512, 512);
   book.fillStyle = '#b12c1c90';
