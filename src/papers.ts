@@ -20,7 +20,7 @@ export const files: File[] = [
       {
         title: 'The class of 1999',
         metric: 'Warsaw　 /　 15 December 2041　 /　 Marker 06',
-        body: 'I was sent to find out what ended human civilisation. The last human entry in my records is a marking job from Dr Wrona, due 16 December 2026.\n\nA class register is clipped to the back of her calendar.',
+        body: 'My orders ask for the cause of human extinction. My last message from a human asks me to check the register.\n\nDr Marta Wrona　/　15 December 2026',
         note: 'Count everyone who replied. Letters in the red book. Voice replies on the backup drive by the door. Laptop charger in the top drawer.\n— Marta',
       },
       {
@@ -154,7 +154,7 @@ export const files: File[] = [
           ['Practice', 48, '+48%'],
           ['Exam', -17, '−17%'],
         ],
-        body: 'The same Turkish pupils then sat an exam without any aids. Those who practised with ordinary GPT-4 scored 17% below the control group. The guided tutor group showed no statistically significant exam difference from controls.',
+        body: 'After practising maths, pupils in a Turkish high school sat an exam without any aids. Those who practised with ordinary GPT-4 scored 17% below the control group. The guided tutor group showed no statistically significant exam difference from controls.',
         note: 'Which of the two marks did I put in the register?',
       },
       {

@@ -321,3 +321,30 @@ article {background-image:url('./grain.svg'),linear-gradient(110deg,#544f4912,#f
 @media (max-width:970px) and (pointer:fine) {
   .instructions {bottom:72px}
 }
+.practice {font:16px/1.35 Georgia;display:flex;align-items:center;gap:18px;border-block:1px solid #6b625e52;padding:14px 0}
+.practice strong{font:600 38px Oswald;color:#763122}
+.forecasts {display:flex;gap:8px;margin-bottom:16px}
+.forecasts button {font:15px/1.35 Arial;flex:1;padding:9px 5px;border:1px solid #37332880}
+.forecasts button:hover {background:#fff7d9}
+article[data-paper=book] {border-left:10px solid #792f24;box-shadow:-7px 4px 0 #461f17,0 6px 0 #956c54,inset 32px 0 42px -40px #341904,0 16px 51px #000b}
+article[data-paper=exam] {transform:rotate(.56deg);box-shadow:4px 3px 0 #bfb9ab,7px 6px 0 #d9d3c7,0 19px 42px #0009}
+article.answer textarea{background:repeating-linear-gradient(transparent 0 31px,#233d5836 31px 32px);line-height:32px;padding:0 6px;height:130px}
+article[data-paper=calendar] {border-top:9px solid #3c4445}
+article[data-paper=photo] {background-color:#ece4d6;transform:rotate(-1.35deg)}
+article[data-paper=window] {background-color:#dae0d8}
+article[data-paper=family] {background-color:#f1dfbf}
+@media (max-width:560px){
+  .forecasts button{font-size:13px}
+  article[data-paper]{transform:none}
+}
+article:focus {outline:none}
+#notes{opacity:.77;font-size:12px}
+article[data-paper] footer{position:sticky;bottom:-18px;background:#f2eee3 url('./grain.svg');z-index:1}
+@media (max-width:600px){article[data-paper] footer{bottom:0}}
+@media (max-height:700px){
+  article{padding-top:18px}
+  article h1{margin:12px 0}
+  article p{margin:13px 0}
+  article aside{margin:16px 0}
+  article.answer textarea{height:96px}
+}

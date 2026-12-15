@@ -124,6 +124,10 @@ export class RoomSound {
     this.pulse(550,245,.14,.012,.06,-side);
     this.pulse(1300,345,.26,.033,.066,side,true);
   }
+  pencil(){
+    this.pulse(1500,3000,.103,.057,0,.13,true,.035);
+    this.pulse(3700,1800,.079,.019,.042,.16,true,.022);
+  }
   paper(fold=false){
     for(let i=0;i<(fold?5:3);i++)this.pulse(1000+i*296,4900-i*600,.185,.092,i*.041,-.16+i*.092,true,.035);
   }

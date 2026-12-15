@@ -55,14 +55,16 @@ play(view,state).catch(error=>{
 function update(){
   files.forEach((file,i)=>state.actions['paper'+i]!.read=file.sheets.every(s=>seen.has(s)));
   const calendar=state.actions.paper0!;
-  calendar.label=state.sealed?'My reply':story.ready?'Class register':'Wall calendar';
+  calendar.label=story.marked?'Seminar exercise':story.ready?'Class register':'Wall calendar';
+  if(story.predicted)state.actions.paper3!.label=story.opened?'My reply':'Check the exam result';
   if(story.ready&&!state.sealed)calendar.read=false;
-  if(state.sealed)state.actions.door!.label='Pass reply under door';
+  if(state.sealed&&!story.delivered)state.actions.door!.label='Pass reply under door';
 }
-function openFile(i:number,initial=0){
+function openFile(i:number,initial?:number){
   current=i;
-  page=initial;
-  if(i===0&&story.ready&&state.calendar)page=files[0]!.sheets.length;
+  page=initial??0;
+  if(i===0&&story.ready)page=files[0]!.sheets.length;
+  if(i===3&&story.opened&&initial===undefined)page=1;
   dialog.showModal();
   show();
 }
@@ -78,16 +80,20 @@ function chart(rows: NonNullable<Sheet['rows']>) {
 }
 function show() {
   sound?.paper();
-  const file = files[current]!,
-    sheet = file.sheets[page];
+  const file = files[current]!;
+  const exam=current===3&&story.predicted;
+  if(exam&&page===0)story.openExam();
+  const test=exam&&page===1;
+  const sheet=test?undefined:file.sheets[exam&&page>1?page-1:page];
   if (sheet) seen.add(sheet);
   if(current===0)state.calendar=true;
   const letters=current===2&&page===0;
   if(letters)state.letters=true;
   update();
-  const length=file.sheets.length+Number(current===0&&story.ready);
-  const test=!sheet&&story.marked;
+  const length=file.sheets.length+Number((current===0&&story.ready)||exam);
   const intro=current===0&&page===0;
+  article.dataset.paper=['calendar','photo','book','exam','window','family'][current]!;
+  article.classList.toggle('answer',test);
   article.innerHTML = `
     <header>${file.name} &nbsp; / &nbsp; ${page+1} of ${length}<button aria-label="Put down" id="close">×</button></header>
     ${sheet ? `<h1>${sheet.title}</h1>
@@ -96,25 +102,37 @@ function show() {
       ${sheet.rows?chart(sheet.rows):''}
       ${letters?postcards():`<p>${sheet.body}</p>`}
       ${sheet.url?`<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite} ↗</a>`:''}
-      <aside>${sheet.note}</aside>` :test?story.finalSheet():story.register()}
+      ${exam&&page===0?story.comparison():`<aside>${sheet.note}</aside>`}` :test?story.finalSheet():story.register()}
     <footer><button id="back" ${page?'':'disabled'}>← Back</button>
-    <button id="next">${test&&!state.sealed?'Fold reply':page===length-1?'Put down':intro?'Reading list →':letters?'Research notes →':'Next →'}</button></footer>`;
+    ${test?'<button id="notes">Research notes</button>':''}
+    <button id="next">${test&&state.sealed?'Put down':test?'Fold reply':exam&&page===0?'My answer sheet →':page===length-1?'Put down':intro?'Reading list →':letters?'Research notes →':'Next →'}</button></footer>`;
   story.bind(article);
   const field=article.querySelector('textarea');
   if(field){
     field.value=story.answer;
-    field.oninput=()=>story.answer=field.value;
+    let lastStroke=0;
+    field.oninput=()=>{
+      story.answer=field.value;
+      if(performance.now()-lastStroke>110){sound?.pencil();lastStroke=performance.now()}
+    };
   }
+  const notesButton=article.querySelector<HTMLButtonElement>('#notes');
+  if(notesButton)notesButton.onclick=()=>{page=2;show()};
   article.querySelector<HTMLButtonElement>('#close')!.onclick=()=>dialog.close();
   article.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{page--;show()};
   article.querySelector<HTMLButtonElement>('#next')!.onclick=()=>{
     if(test&&!state.sealed){
-      if(!story.answer.trim()){field?.focus();return}
+      if(!story.answer.trim()){
+        field?.focus();
+        if(field)field.placeholder='Write a few words before folding the sheet.';
+        return;
+      }
       state.sealed=true;sound?.paper(true);show();
-    }else if(page===length-1)dialog.close();
+    }else if(test||page===length-1)dialog.close();
     else {page++;show()}
   };
   article.scrollTop = 0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   article.animate([{ opacity: 0.55, transform: 'rotate(-2deg) translateY(8px)' }, { opacity: 1 }], {
     duration: 230,
   });
