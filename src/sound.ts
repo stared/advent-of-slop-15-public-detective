@@ -164,7 +164,7 @@ export class RoomSound {
   knock(reply=false){
     if(this.ctx.currentTime<this.nextKnock)return;
     this.nextKnock=this.ctx.currentTime+1.3;
-    for(const t of (reply?[0,.31,.89]:[0,.21])){
+    for(const t of (reply?[0,.19,1.04]:[0,.21])){
       this.pulse(reply?108:168,62,.45,.205,t,door);
       this.pulse(reply?244:311,206,.24,.086,t+.01,door);
       this.pulse(reply?508:1240,210,.16,.265,t,door,true);

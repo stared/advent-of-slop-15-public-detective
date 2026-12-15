@@ -47,7 +47,7 @@ export function investigation(state: Controls, refresh: () => void) {
     opened = false,
     recall = false;
   function guidance() {
-    if (delivered) return 'The envelope is in the hall. You can stay and look around.';
+    if (delivered) return 'Your reply is in the hall. You can stay and look around.';
     if (state.sealed) return 'Turn around. Slip your paper under the door.';
     if (!state.calendar) return 'Look under the wall calendar.';
     if (!state.hasAdapter) return 'Open the top drawer on the right of the desk. Take the charger inside.';
@@ -129,11 +129,11 @@ ${prediction === 'Below the first group' ? 'The direction was right. I underline
   }
   function finalSheet() {
     return `<h1>One more reply</h1>
-      <h2>Class 4B · 9 former pupils　 /　 Marker 06</h2>
-      <p>The last line on the register is in Marta’s hand. She has written my serial number in the space for a name.</p>
+      <h2>Class 4B · 9 former pupils　 /　 Supplement</h2>
+      <p>10　 /　 Name　 <span class="ink">Marking unit 06</span></p>
       <aside>What can you still do from memory?</aside>
       <textarea maxlength="160" aria-label="My reply" placeholder="In my own words…" ${state.sealed ? 'readonly' : ''}></textarea>
-      <p>${delivered ? 'The paper is on the other side of the door.' : state.sealed ? 'I fold my reply twice. It will fit under the door.' : 'The instructions on the back say to pass the answer sheet under the door.'}</p>`;
+      <p>${delivered ? 'The paper is on the other side of the door.' : state.sealed ? 'Folded twice. Ready to slip under the door.' : 'Fold twice and pass under the door.'}</p>`;
   }
   return {
     guidance,

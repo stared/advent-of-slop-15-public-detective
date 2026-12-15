@@ -63,6 +63,10 @@ for (const [id, file, title] of [
   const i = files[file]!.sheets.findIndex((s) => s.title === title);
   state.actions[id] = { label: title, use: () => openFile(file, i) };
 }
+state.actions.satchel = {
+  label: 'Inside the satchel',
+  use() { openFile(files.length-1) }
+};
 installDevices(view, state);
 installShelf(view, state);
 play(view, state).catch((error) => {
@@ -109,11 +113,14 @@ function show() {
   update();
   const length = file.sheets.length + Number((current === 0 && story.ready) || exam);
   const intro = current === 0 && page === 0;
-  article.dataset.paper = ['calendar', 'photo', 'book', 'exam', 'window', 'family'][current]!;
+  article.dataset.paper = ['calendar', 'photo', 'book', 'exam', 'window', 'family', 'satchel'][current]!;
   article.classList.toggle('answer', test);
   article.innerHTML = `
     <header>${file.name} &nbsp; / &nbsp; ${page + 1} of ${length}<button aria-label="Put down" id="close">×</button></header>
     ${
+      sheet?.print ?
+        `<figure><div class="print ${sheet.print}" role="img" aria-label="${sheet.title}"></div>
+        <figcaption>${sheet.body}</figcaption></figure><aside>${sheet.note}</aside>` :
       sheet
         ? `<h1>${sheet.title}</h1>
       ${sheet.quote ? `<div class="quote ${sheet.quote.length > 15 ? 'long' : ''}">${sheet.quote}</div>` : ''}
@@ -128,7 +135,7 @@ function show() {
     }
     <footer><button id="back" ${page ? '' : 'disabled'}>← Back</button>
     ${test ? '<button id="notes">Research notes</button>' : ''}
-    <button id="next">${test && state.sealed ? 'Put down' : test ? 'Fold reply' : exam && page === 0 ? 'My answer sheet →' : page === length - 1 ? 'Put down' : intro ? 'Reading list →' : letters ? 'Research notes →' : 'Next →'}</button></footer>`;
+    <button id="next">${test && state.sealed ? 'Put down' : test ? 'Fold reply' : exam && page === 0 ? 'My answer sheet →' : page === length - 1 ? 'Put down' : intro ? 'Reading list →' : sheet?.print ? 'Notes behind the print →' : letters ? 'Research notes →' : 'Next →'}</button></footer>`;
   story.bind(article);
   const field = article.querySelector('textarea');
   if (field) {

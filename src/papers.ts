@@ -7,6 +7,7 @@ export type Sheet = {
   metric?: string;
   rows?: [string, number, string][];
   quote?: string;
+  print?: 'class' | 'family';
 };
 export type File = { name: string; sheets: Sheet[] };
 const trial = {
@@ -19,8 +20,8 @@ export const files: File[] = [
     sheets: [
       {
         title: 'The class of 1999',
-        metric: 'Warsaw　 /　 15 December 2041　 /　 Marker 06',
-        body: 'My orders ask for the cause of human extinction. My last message from a human asks me to check the register.\n\nDr Marta Wrona　/　15 December 2026',
+        metric: 'Warsaw　 /　 15 Dec 2041　 /　 Marking unit 06',
+        body: 'Survey of abandoned dwellings\nCause of human disappearance　________________\n\nFolded into the calendar　 /　15 December 2026',
         note: 'Count everyone who replied. Letters in the red book. Voice replies on the backup drive by the door. Laptop charger in the top drawer.\n— Marta',
       },
       {
@@ -37,6 +38,12 @@ export const files: File[] = [
   {
     name: 'Class photograph',
     sheets: [
+      {
+        title: 'Class 4B with their teacher beneath the Polish eagle',
+        print: 'class',
+        body: 'September 1999　 /　 4B',
+        note: 'Dad took this on my first day. I was more afraid of them than they were of me.　 M.',
+      },
       {
         title: 'A moving average',
         metric: 'IQ points gained per decade',
@@ -178,7 +185,7 @@ export const files: File[] = [
     ],
   },
   {
-    name: 'Window ledge',
+    name: 'Field notes by the window',
     sheets: [
       {
         title: 'Outside',
@@ -206,6 +213,12 @@ export const files: File[] = [
   {
     name: 'Family portrait',
     sheets: [
+      {
+        title: 'A family of four in the mountains',
+        print: 'family',
+        body: 'Tatry　 /　 August 2012',
+        note: 'Dad learnt to use the timer. The first six are just the three of us and the back of his head.',
+      },
       {
         title: 'Where they met',
         metric: 'US heterosexual couples · met online',
@@ -252,5 +265,14 @@ export const files: File[] = [
         note: 'I kept the seating plans. Could we trace the missing names?',
       },
     ],
+  },
+  {
+    name: 'Inside pocket',
+    sheets: [{
+      title: 'Spare keys',
+      metric: 'For Ania　 /　 14 December',
+      body: 'I left your set with the neighbours. Ring upstairs if you get in before me. Dinner’s in the fridge.',
+      note: 'The bell’s still broken. Two quick knocks, a pause, then one. I’ll know it’s you.\nM.',
+    }],
   },
 ];

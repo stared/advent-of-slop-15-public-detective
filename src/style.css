@@ -348,3 +348,10 @@ article[data-paper] footer{position:sticky;bottom:-18px;background:#f2eee3 url('
   article aside{margin:16px 0}
   article.answer textarea{height:96px}
 }
+article figure{margin:14px auto 0}
+.print{width:min(100%,52vh);margin:auto;aspect-ratio:1.5;background:url('./album.jpg') 0 0/200% 200%;box-shadow:0 0 0 6px #f7f3e7,0 6px 15px #16120455;filter:saturate(.82)}
+.print.family{background-position:100% 0}
+article figcaption,.ink{font:600 26px/1.1 Caveat;color:#273d5e;transform:rotate(-1.3deg);text-align:center;margin:15px 0}
+article figure+aside{margin:10px 0 16px}
+article[data-paper=satchel]{background-color:#f1e7c5;transform:rotate(2deg);width:min(410px,93vw)}
+article[data-paper=satchel] p{font:600 25px/1.16 Caveat;color:#344768}
