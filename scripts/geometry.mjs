@@ -2,7 +2,7 @@ import {buildRoom} from '../src/world.ts';
 import {writeFileSync} from 'node:fs';
 const points=[], triangles=[];
 for(const {geo,proxy,id,finish} of buildRoom()){
-  if(!['sky','city','strip'].includes(finish) && !['drawer','adapter'].includes(id)){
+  if(!['sky','city','strip'].includes(finish) && !['drawer','adapter','drive'].includes(id)){
     const index=proxy.index.array;
     for(const i of index)triangles.push(...proxy.attributes.position.array.subarray(i*3,i*3+3));
   }

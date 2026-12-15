@@ -393,9 +393,6 @@ export function buildRoom() {
     box(-1.776,.57,z,.043,.114,.015,brass);
     box(-1.793,.57,z,.017,.133,.029,iron);
   }
-  for(const x of [-1.34,-.67]){
-    box(x,.082,4.249,.116,.141,.161,iron);
-  }
   // Old radiator circuit, brass valves, sill and winter debris.
   for(const y of [.161,.572]){
     rod([-2.062,y,.119],[-2.062,y,1.792],.019,trim);

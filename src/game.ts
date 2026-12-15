@@ -151,6 +151,9 @@ export async function play(view: HTMLElement, state: Controls) {
     const shadow=new T.Mesh(new T.PlaneGeometry(w,d),contact);
     shadow.position.set(x,.78035,z);shadow.rotation.x=-Math.PI/2;scene.add(shadow);
   }
+  const driveShadow=new T.Mesh(new T.PlaneGeometry(.246,.161),contact);
+  driveShadow.rotation.x=-Math.PI/2;
+  driveShadow.position.set(-1.922,.929,3.238);scene.add(driveShadow);
   const cables:Record<string,T.Mesh>={};
   for(const id of ['phone','laptop']){
     const coords=id==='phone'?[[-.5,.792,.71],[-.48,.788,.77],[-.65,.788,.813],[-.67,.68,.85],[-.655,.14,.76],[-.69,.06,.24]]:[[.122,.793,.35],[.06,.788,.317],[.034,.786,.08],[.032,.79,.022]];
@@ -166,6 +169,7 @@ export async function play(view: HTMLElement, state: Controls) {
     cables[id]!.visible=on;
   };
   state.mount=()=>{
+    driveShadow.visible=true;driveShadow.position.set(.645,.781,.173);
     sound?.drive();
     for(const obj of targets.drive!){
       obj.position.set(2.567,-.131,-3.065);obj.visible=true;
@@ -176,7 +180,7 @@ export async function play(view: HTMLElement, state: Controls) {
     scene.add(cable);
   };
   state.actions.drive={label:'Pick up backup drive',use(){
-    state.hasDrive=true;sound?.click();
+    lift('drive');driveShadow.visible=false;state.hasDrive=true;sound?.click();
     targets.drive!.forEach(m=>m.visible=false);
     message('Backup drive picked up · Connect it at the laptop');
   }};
@@ -185,7 +189,7 @@ export async function play(view: HTMLElement, state: Controls) {
   const instructions=view.querySelector<HTMLElement>('.instructions')!;
   const controls=instructions.innerHTML;
   help.onclick=()=>{
-    const expanded=help.getAttribute('aria-expanded')==='true';
+    const expanded=!instructions.hidden&&help.getAttribute('aria-expanded')==='true';
     help.setAttribute('aria-expanded',String(!expanded));
     instructions.hidden=expanded;
     instructions.innerHTML=controls+'<br>'+state.guidance();
@@ -239,7 +243,7 @@ export async function play(view: HTMLElement, state: Controls) {
     if(drawer&&!state.hasAdapter)message('A charger. Take it from the drawer.');
   }};
   state.actions.adapter={label:'Take laptop charger',use(){
-    state.hasAdapter=true;sound?.click();
+    lift('adapter');state.hasAdapter=true;sound?.click();
     targets.adapter!.forEach(m=>m.visible=false);
     drawer=false;state.actions.drawer!.label='Open drawer';
     message('65 W charger picked up');
@@ -257,20 +261,105 @@ export async function play(view: HTMLElement, state: Controls) {
     return mesh;
   });
   const drawerParts=blockers.filter(m=>m.name==='adapter'||m.name==='drawer');
-  function aim(){
-    ray.setFromCamera(cursor,camera);ray.far=3.45;
-    const hits=ray.intersectObjects(blockers,false);
-    return hits.find(h=>(h.object.name!=='adapter'||!state.hasAdapter)&&(h.object.name!=='drive'||!state.hasDrive))?.object.name??'';
+  // Clear a line to the object before reaching for it. Steering always cancels an approach.
+  const approach = {
+    id:'', origin:new T.Vector3(), destination:new T.Vector3(),
+    yaw:0,pitch:0,turn:0,tilt:0,elapsed:0,duration:1
+  };
+  function approachItem(id:string, target:T.Vector3){
+    const from=camera.position;
+    const dest=target.clone();
+    dest.y=from.y;
+    dest.lerp(from,Math.min(1,.79/from.distanceTo(dest)));
+    for(let i=1;i<=16;i++){
+      const p=from.clone().lerp(dest,i/16);
+      if(!clear(p.x,p.z)){
+        message('Move around the furniture to reach it.');
+        return;
+      }
+    }
+    const turn=Math.atan2(dest.x-target.x,dest.z-target.z)-yaw;
+    approach.origin.copy(from);
+    approach.destination.copy(dest);
+    Object.assign(approach,{id,elapsed:0,yaw,pitch,
+      duration:Math.max(.35,dest.distanceTo(from)/1.32),
+      turn:Math.atan2(Math.sin(turn),Math.cos(turn)),
+      tilt:Math.atan2(target.y-dest.y,Math.hypot(target.x-dest.x,target.z-dest.z))-pitch});
+    cursor.set(0,0);
+  }
+  let lifted:T.Group|undefined, liftTime=0;
+  const liftFrom=new T.Vector3();
+  function lift(id:string){
+    if(reduceMotion)return;
+    const g=new T.Group();
+    g.position.set(id==='drive'?-1.922:.8,id==='drive'?.94:.628,id==='drive'?3.238:.551+extend);
+    liftFrom.copy(g.position);
+    for(const obj of targets[id]!){
+      const copy=obj.clone();
+      copy.position.sub(g.position);
+      g.add(copy);
+    }
+    scene.add(g);
+    liftTime=0;lifted=g;
+  }
+  function updateLift(dt:number){
+    if(!lifted)return;
+    liftTime+=dt;
+    const loc=new T.Vector3(.08,-.05,-.38);
+    loc.y-=.53*T.MathUtils.smoothstep(liftTime,.56,.94);
+    loc.applyMatrix4(camera.matrixWorld);
+    const f=T.MathUtils.smoothstep(liftTime,0,.49);
+    lifted.position.lerpVectors(liftFrom,loc,f);
+    lifted.position.y+=.125*Math.sin(Math.PI*f);
+    lifted.quaternion.identity().slerp(camera.quaternion.clone().multiply(
+      new T.Quaternion().setFromEuler(new T.Euler(1.11,.16,-.14))),f);
+    if(liftTime>.94){scene.remove(lifted);lifted=undefined}
+  }
+  const reachPoint=new T.Vector3(),probe=new T.Vector2();
+  const touch=matchMedia('(pointer:coarse)').matches;
+  function trace(position:T.Vector2){
+    ray.setFromCamera(position,camera);ray.far=4.8;
+    return ray.intersectObjects(blockers,false).find(h=>
+      (h.object.name!=='adapter'||!state.hasAdapter)&&(h.object.name!=='drive'||!state.hasDrive)
+    );
+  }
+  function pick(){
+    const direct=trace(cursor);
+    if(direct?.object.name&&direct.object.name!=='drawer')return direct;
+    // Small targets get a little tolerance, but only when their centre is actually visible.
+    for(const id of ['adapter','drive','phone','switch']){
+      if((id==='adapter'&&(!drawer||state.hasAdapter))||(id==='drive'&&state.hasDrive))continue;
+      const mesh=targets[id]![0]!;
+      reachPoint.copy(mesh.geometry.boundingSphere!.center).add(mesh.position).project(camera);
+      if(reachPoint.z>1||reachPoint.z<0)continue;
+      const px=(cursor.x-reachPoint.x)*innerWidth/2,py=(cursor.y-reachPoint.y)*innerHeight/2;
+      if(Math.hypot(px,py)>(touch?36:20))continue;
+      const hit=trace(probe.set(reachPoint.x,reachPoint.y));
+      if(hit?.object.name===id)return hit;
+    }
+    return direct;
   }
   function use(){
-    const id=aim();
-    if(id && state.actions[id]){
-      timeout=0;
-      help.setAttribute('aria-expanded','false');
-      instructions.hidden=true;
-      state.actions[id].use();
+    const hit=pick();
+    const id=hit?.object.name;
+    approach.id='';
+    timeout=0;
+    help.setAttribute('aria-expanded','false');
+    instructions.hidden=true;
+    if(id&&state.actions[id]){
+      if(!reduceMotion&&(id==='adapter'||id==='drive')&&hit.distance>1.46){
+        approachItem(id,hit.point);
+      }else state.actions[id].use();
     }
   }
+  const scan=view.querySelector<HTMLButtonElement>('.scan')!;
+  let scanTime=0;
+  function illuminate(){
+    sound?.click();
+    scanTime=performance.now()+3600;
+    instructions.hidden=true;
+  }
+  scan.onclick=illuminate;
   function lightSwitch(){
     sound?.click();beam.visible=!beam.visible; message(beam.visible?'Inspection light on':'Inspection light off');
   }
@@ -283,9 +372,11 @@ export async function play(view: HTMLElement, state: Controls) {
       if(k==='e'||(k==='enter'&&document.activeElement?.tagName!=='BUTTON'))use();
       if(k==='f')lightSwitch();
       if(k==='h')help.click();
+      if(k===' '&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();illuminate()}
+      if(k==='escape')approach.id='';
     }
     if(['w','a','s','d','arrowright','arrowleft','arrowup','arrowdown'].includes(k)){
-      e.preventDefault();lookDown=false;pressed.add(k);cursor.set(0,0);instructions.hidden=true;
+      e.preventDefault();approach.id='';lookDown=false;pressed.add(k);cursor.set(0,0);instructions.hidden=true;
     }
   });
   window.addEventListener('keyup',e=>pressed.delete(e.key.toLowerCase()));
@@ -302,7 +393,7 @@ export async function play(view: HTMLElement, state: Controls) {
     drag.x=e.clientX;drag.y=e.clientY;
     drag.amount+=Math.abs(dx)+Math.abs(dy);
     if(drag.amount>5){
-      lookDown=false;yaw-=dx*.004;pitch-=dy*.004;
+      approach.id='';lookDown=false;yaw-=dx*.004;pitch-=dy*.004;
       cursor.set(0,0);instructions.hidden=true;
     }
   };
@@ -311,8 +402,9 @@ export async function play(view: HTMLElement, state: Controls) {
     drag=undefined;
   };
   canvas.onpointercancel=()=>drag=undefined;
+  canvas.onpointerleave=()=>{if(!drag)cursor.set(0,0)};
   function joystick(e:PointerEvent){
-    lookDown=false;const r=pad.getBoundingClientRect();
+    approach.id='';lookDown=false;const r=pad.getBoundingClientRect();
     stick.set((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1).clampLength(0,1);
     pad.style.setProperty('--dx',stick.x*28+'px');pad.style.setProperty('--dy',stick.y*28+'px');
   }
@@ -337,7 +429,7 @@ export async function play(view: HTMLElement, state: Controls) {
   let prev=performance.now();
   function frame(now:number){
     const dt=Math.min(.06,(now-prev)/1000);prev=now;
-    if(modal()){pressed.clear();return}
+    if(modal()){pressed.clear();approach.id='';return}
     const k=(s:string)=>Number(pressed.has(s));
     yaw+=dt*1.72*(k('arrowleft')-k('arrowright'));
     pitch=T.MathUtils.clamp(pitch+dt*1.45*(k('arrowup')-k('arrowdown')),-1.38,1.25);
@@ -349,11 +441,23 @@ export async function play(view: HTMLElement, state: Controls) {
       yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*blend;
       pitch+=(-Math.atan2(1.37,Math.hypot(camera.position.x+1.01,4.18-z))-pitch)*blend;
     }
-    camera.rotation.set(pitch,yaw,0,'YXZ');
+
     const move=new T.Vector2(k('d')-k('a')+stick.x,k('s')-k('w')+stick.y).clampLength(0,1);
     move.rotateAround(new T.Vector2(),-yaw).multiplyScalar(dt*1.57);
     const pos=camera.position;
     const oldX=pos.x,oldZ=pos.z;
+    if(approach.id){
+      approach.elapsed+=dt;
+      const t=T.MathUtils.smoothstep(approach.elapsed,0,approach.duration);
+      pos.lerpVectors(approach.origin,approach.destination,t);
+      yaw=approach.yaw+approach.turn*t;
+      pitch=approach.pitch+approach.tilt*t;
+      if(t>=1){
+        state.actions[approach.id]!.use();
+        approach.id='';
+      }
+    }
+    camera.rotation.set(pitch,yaw,0,'YXZ');
     if(lookDown&&elapsed<0&&pos.z>3.32)pos.z=T.MathUtils.damp(pos.z,3.32,7,dt);
     if(clear(pos.x+move.x,pos.z))pos.x+=move.x;
     if(clear(pos.x,pos.z+move.y))pos.z+=move.y;
@@ -386,9 +490,12 @@ export async function play(view: HTMLElement, state: Controls) {
     circuit.value=power;
     flare.material.opacity=power;
     for(const bulb of bulbs)bulb.emissiveIntensity=power;
-    selected=aim();
+    updateLift(dt);
+    selected=approach.id||pick()?.object.name||'';
+    const scanStrength=T.MathUtils.smoothstep(scanTime-now,0,650);
+    scan.setAttribute('aria-pressed',String(scanStrength>0));
     canvas.style.cursor=drag?'grabbing':selected?'pointer':'grab';
-    if(now<timeout&&selected&&selected!=='drawer'&&selected!=='adapter'&&selected!=='door')timeout=0;
+    if(!lifted&&now<timeout&&selected&&selected!=='drawer'&&selected!=='adapter'&&selected!=='door')timeout=0;
     hint.textContent=delivered&&elapsed<6.8?'':help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
     for(const [id,meshes] of Object.entries(targets)){
       const hot=id===selected&&!(delivered&&elapsed<6.8);
@@ -396,7 +503,8 @@ export async function play(view: HTMLElement, state: Controls) {
       for(const m of meshes){
         if(m.material.emissiveMap)continue;
         if(id==='drive'&&state.hasDrive){m.material.emissive.set(0);continue;}
-        const glow=id==='door'&&hot&&m.geometry.boundingSphere?.radius!<.2?.27:intensity;
+        const base=id==='door'&&hot&&m.geometry.boundingSphere!.radius<.2?.27:intensity;
+        const glow=base+scanStrength*(id==='door'?.036:state.actions[id]?.read?.05:.18);
         m.material.emissive.setRGB(glow,glow*.61,glow*.20);
       }
     }
