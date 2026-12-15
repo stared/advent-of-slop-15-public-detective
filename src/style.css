@@ -300,3 +300,17 @@ article {background-image:url('./grain.svg'),linear-gradient(110deg,#544f4912,#f
 @media (max-width:680px){
   .hint,.instructions {bottom:auto;top:44px;font-size:12px;white-space:normal;width:max-content;max-width:94vw}
 }
+.postcards {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.postcards div {background:#eee3c8 url('./grain.svg');box-shadow:0 2px 6px #331e1233;transform:rotate(-2deg);padding:11px}
+.postcards div:nth-child(even) {transform:rotate(2deg);background-color:#ded9ca}
+.postcards aside {margin:6px 0;font-size:23px}
+.postcards small,.register small {font:12px monospace;letter-spacing:.04em}
+.roster {display:grid;grid-template-columns:repeat(2,1fr);margin:7px 0 20px;font:16px/1.5 Georgia}
+.roster>* {padding:6px 8px;border:1px solid #6b594b33}
+.roster button{text-align:left;color:#1b3c70;background:#233a6709}
+.roster button[aria-pressed=true]{text-decoration:line-through 3px #8e362a;color:#92806f}
+.sum{display:flex;align-items:center;justify-content:space-between;font:20px Georgia}
+.mark{padding:10px 15px;background:#383e3d;color:#fff4db;font:16px system-ui}
+.mark:hover{color:white;background:#5a3624}
+.register aside{color:#812f1c}
+.instructions{max-width:min(90vw,540px);white-space:normal;width:max-content}

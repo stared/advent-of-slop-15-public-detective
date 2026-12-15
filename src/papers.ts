@@ -18,10 +18,10 @@ export const files: File[] = [
     name: 'Wall calendar',
     sheets: [
       {
-        title: 'Warsaw, December 2041',
-        body: 'I used to mark exams for Dr Marta Wrona. Now I have one question to answer. What ended human civilisation?\n\nThe power is back on in her flat. Fifteen years of dust lie on the desk. Her calendar still says December 2026. On the back of the class photo she wrote a different year.',
-        quote: '1999',
-        note: 'Her notes run all the way from the windowsill to the family portrait. She kept the laptop charger in the top drawer.',
+        title: 'The class of 1999',
+        metric: 'Warsaw　 /　 15 December 2041　 /　 Marker 06',
+        body: 'I was sent to find out what ended human civilisation. The last human entry in my records is a marking job from Dr Wrona, due 16 December 2026.\n\nA class register is clipped to the back of her calendar.',
+        note: 'Count everyone who replied. Letters in the red book. Voice replies on the backup drive by the door. Laptop charger in the top drawer.\n— Marta',
       },
       {
         title: 'Behind December',
@@ -106,6 +106,12 @@ export const files: File[] = [
   {
     name: 'Red exercise book',
     sheets: [
+      {
+        title: 'Four letters',
+        metric: 'Class 4B　 /　 December 2026',
+        body: '',
+        note: 'Check the backup drive for voice replies before signing the register at the calendar.',
+      },
       {
         title: 'Leave it at the door',
         quote: '+0.0641 SD',

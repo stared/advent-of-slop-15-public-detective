@@ -1,3 +1,4 @@
+import { transcripts } from './inquiry';
 import type {Controls} from './game';
 import { gameLog } from './library';
 
@@ -5,7 +6,7 @@ const notes = [
   ['Tutorials', 'After the hint', 'In the puzzle game, log the first move after a hint. Then give them the same puzzle rotated ninety degrees. Can they still see it?'],
   ['Seminar', 'The pendulum', 'Ask everyone to draw the path before we run the simulation. Give half the group the AI explanation first. Keep both drawings.'],
   ['Translation', 'Who did the work?', '“Udało mi się.” I managed it. It worked out for me.\n\nWhen we ask who solved the puzzle, which answer does the translation invite?'],
-  ['Archive', 'Class of 1999', 'The interviews are on the university drive. I kept the seating plan in the family album. Dad took the group photo.'],
+  ['Archive', 'Class of 1999', 'Dad took the group photo in my first year teaching. The university drive lost the interviews last spring. I still have the backup at home, beside the album.'],
 ];
 
 export function installDevices(room: HTMLElement,state: Controls) {
@@ -24,13 +25,7 @@ export function installDevices(room: HTMLElement,state: Controls) {
       panel.className = 'electronics ' + (phone ? 'phone' : 'laptop') + (plugged ? ' live' : '');
       const [name, title, text] = notes[selected] ?? [];
       const tabs = [...notes.map(([label]) => label), 'Games', ...(mounted ? ['Backup'] : [])];
-      const backup = `<section class="draft">
-        <small>BACKUP / Interviews / 1999 / readme.txt</small>
-        <h1>Before you count the missing</h1>
-        <p>Only seven recordings here. The other pupils chose paper. Their replies are in the red book.
-
-If you only had this disk, what would you think happened to the rest of the class?</p>
-        </section>`;
+      const backup=transcripts();
       const desktop = `<section class="desktop">
         <h2>Marta Wrona &nbsp; / &nbsp; Local drafts</h2>
         <nav>${tabs.map((label, i) => `<button aria-pressed="${i === selected}">${label}</button>`).join('')}</nav>
@@ -69,7 +64,7 @@ If you only had this disk, what would you think happened to the rest of the clas
       };
       const mount=panel.querySelector<HTMLButtonElement>('.mount');
       if(mount)mount.onclick=()=>{
-        mounted=true;state.mount();selected=notes.length+1;inspect();
+        mounted=true;state.backup=true;state.mount();state.update();selected=notes.length+1;inspect();
       };
       const wake = panel.querySelector<HTMLButtonElement>('.wake');
       if (wake) wake.onclick = () => {

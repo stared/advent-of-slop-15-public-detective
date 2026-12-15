@@ -7,6 +7,7 @@ import { files, type Sheet } from './papers';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 import {play, type Controls} from './game';
+import { investigation, postcards } from './inquiry';
 app.innerHTML = `<section class="view">
   <div class="hint" role="status"></div>
   <div class="instructions"><b>WASD</b> walk　 <b>Drag</b> look　 <b>Click</b> inspect　 <b>F</b> light</div>
@@ -17,15 +18,14 @@ app.innerHTML = `<section class="view">
 <dialog aria-label="Papers"><article></article></dialog>`;
 const view=app.querySelector<HTMLElement>('.view')!;
 if(matchMedia('(pointer:coarse)').matches)view.querySelector('.instructions')!.textContent='Slide to walk · Drag to turn · Tap to inspect';
-const state: Controls={actions:{},hasAdapter:false,hasDrive:false,mount:()=>{},supply:()=>{}};
+const state: Controls={actions:{},hasAdapter:false,hasDrive:false,mount:()=>{},supply:()=>{},calendar:false,letters:false,backup:false,sealed:false,update,guidance:()=>story.guidance(),deliver:()=>story.deliver()};
+const story=investigation(state,show);
 const dialog = app.querySelector('dialog')!;
 const article = app.querySelector('article')!;
 const seen = new Set<Sheet>();
-const total = files.flatMap((f) => f.sheets).length;
+
 let current = 0,
-  page = 0,
-  answer = '',
-  finished = false;
+  page = 0;
 let audio: AudioContext | undefined;
 function rustle() {
   if (!window.AudioContext) return;
@@ -57,15 +57,14 @@ play(view,state).catch(error=>{
 function update(){
   files.forEach((file,i)=>state.actions['paper'+i]!.read=file.sheets.every(s=>seen.has(s)));
   const calendar=state.actions.paper0!;
-  if(seen.size===total&&!finished){
-    calendar.label='Turn the calendar over';
-    calendar.read=false;
-  } else calendar.label=files[0]!.name;
+  calendar.label=state.sealed?'My reply':story.ready?'Class register':'Wall calendar';
+  if(story.ready&&!state.sealed)calendar.read=false;
+  if(state.sealed)state.actions.door!.label='Pass reply under door';
 }
-function openFile(i: number) {
-  current = i;
-  const first = files[i]!.sheets.findIndex((s) => !seen.has(s));
-  page = i === 0 && seen.size === total ? files[0]!.sheets.length : Math.max(first, 0);
+function openFile(i:number){
+  current=i;
+  page=0;
+  if(i===0&&story.ready&&state.calendar)page=files[0]!.sheets.length;
   dialog.showModal();
   show();
 }
@@ -84,54 +83,38 @@ function show() {
   const file = files[current]!,
     sheet = file.sheets[page];
   if (sheet) seen.add(sheet);
+  if(current===0)state.calendar=true;
+  const letters=current===2&&page===0;
+  if(letters)state.letters=true;
   update();
-  const length = file.sheets.length + Number(current === 0 && seen.size === total);
-  const end = seen.size === total && current !== 0 && page === length - 1 && !finished;
+  const length=file.sheets.length+Number(current===0&&story.ready);
+  const test=!sheet&&story.marked;
+  const intro=current===0&&page===0;
   article.innerHTML = `
-    <header>${file.name} &nbsp; / &nbsp; ${page + 1} of ${length}<button aria-label="Put down" id="close">×</button></header>
-    ${
-      sheet
-        ? `<h1>${sheet.title}</h1>
-      ${sheet.quote ? `<div class="quote ${sheet.quote.length > 15 ? 'long' : ''}">${sheet.quote}</div>` : ''}
-      ${sheet.metric ? `<h2>${sheet.metric}</h2>` : ''}
-      ${sheet.rows ? chart(sheet.rows) : ''}
-      <p>${sheet.body}</p>
-      ${sheet.url ? `<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite} ↗</a>` : ''}
-      <aside>${sheet.note}</aside>`
-        : `<h1>Final examination</h1><p>A folded sheet slips out of the calendar backing. It’s one of her old exam forms. I write my serial number where the student’s name should go.</p>
-       <h2>Candidate 06 &nbsp; / &nbsp; Closed book</h2>
-       <p>What ended human civilisation?</p>
-       <textarea aria-label="Write your answer" maxlength="160" placeholder="In your own words…" ${finished ? 'readonly' : ''}></textarea>
-       <aside>${finished ? 'A line of her writing shows through the sheet.\n\n“1999 was my first year teaching. I was twenty-four.”' : 'What evidence would tell me whether it was only the record that ended?'}</aside>`
-    }
-    ${!sheet && finished ? '<p>I clip the class photograph back beside the calendar.</p>' : ''}
-    <footer><button id="back" ${page ? '' : 'disabled'}>← Back</button>
-    <span>${seen.size} / ${total}</span>
-    <button id="next">${!sheet && !finished ? 'Hand in' : end ? 'Turn over ↗' : page === length - 1 ? 'Put down' : 'Next →'}</button></footer>`;
-  const field = article.querySelector('textarea');
-  if (field) {
-    field.value = answer;
-    field.oninput = () => (answer = field.value);
+    <header>${file.name} &nbsp; / &nbsp; ${page+1} of ${length}<button aria-label="Put down" id="close">×</button></header>
+    ${sheet ? `<h1>${sheet.title}</h1>
+      ${sheet.quote?`<div class="quote ${sheet.quote.length>15?'long':''}">${sheet.quote}</div>`:''}
+      ${sheet.metric?`<h2>${sheet.metric}</h2>`:''}
+      ${sheet.rows?chart(sheet.rows):''}
+      ${letters?postcards():`<p>${sheet.body}</p>`}
+      ${sheet.url?`<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite} ↗</a>`:''}
+      <aside>${sheet.note}</aside>` :test?story.finalSheet():story.register()}
+    <footer><button id="back" ${page?'':'disabled'}>← Back</button>
+    <button id="next">${test&&!state.sealed?'Fold reply':page===length-1?'Put down':intro?'Reading list →':letters?'Research notes →':'Next →'}</button></footer>`;
+  story.bind(article);
+  const field=article.querySelector('textarea');
+  if(field){
+    field.value=story.answer;
+    field.oninput=()=>story.answer=field.value;
   }
-  article.querySelector<HTMLButtonElement>('#close')!.onclick = () => dialog.close();
-  article.querySelector<HTMLButtonElement>('#back')!.onclick = () => {
-    page--;
-    show();
-  };
-  article.querySelector<HTMLButtonElement>('#next')!.onclick = () => {
-    if (!sheet && !finished) {
-      if (!answer.trim()) {
-        field?.focus();
-        return;
-      }
-      finished = true;
-      show();
-    } else if (end) openFile(0);
-    else if (page === length - 1) dialog.close();
-    else {
-      page++;
-      show();
-    }
+  article.querySelector<HTMLButtonElement>('#close')!.onclick=()=>dialog.close();
+  article.querySelector<HTMLButtonElement>('#back')!.onclick=()=>{page--;show()};
+  article.querySelector<HTMLButtonElement>('#next')!.onclick=()=>{
+    if(test&&!state.sealed){
+      if(!story.answer.trim()){field?.focus();return}
+      state.sealed=true;show();
+    }else if(page===length-1)dialog.close();
+    else {page++;show()}
   };
   article.scrollTop = 0;
   article.animate([{ opacity: 0.55, transform: 'rotate(-2deg) translateY(8px)' }, { opacity: 1 }], {

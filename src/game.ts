@@ -10,6 +10,13 @@ export type Controls = {
   actions: Record<string, Action>;
   hasAdapter: boolean;
   hasDrive: boolean;
+  calendar:boolean;
+  letters:boolean;
+  backup:boolean;
+  sealed:boolean;
+  update:()=>void;
+  guidance:()=>string;
+  deliver:()=>void;
   mount: () => void;
   supply: (target: string, powered: boolean) => void;
 };
@@ -80,6 +87,7 @@ export async function play(view: HTMLElement, state: Controls) {
     }
     const geometry=mergeGeometries(geos)!;
     const mesh=new T.Mesh(geometry,material);
+    geometry.computeBoundingSphere();
     mesh.name=id;
     mesh.castShadow=mesh.receiveShadow=true;
     scene.add(mesh);
@@ -140,11 +148,26 @@ export async function play(view: HTMLElement, state: Controls) {
   const hint=view.querySelector<HTMLElement>('.hint')!;
   const help=view.querySelector<HTMLButtonElement>('.help')!;
   const instructions=view.querySelector<HTMLElement>('.instructions')!;
-  help.onclick=()=>instructions.hidden=!instructions.hidden;
+  const controls=instructions.innerHTML;
+  help.onclick=()=>{
+    const expanded=help.getAttribute('aria-expanded')==='true';
+    help.setAttribute('aria-expanded',String(!expanded));
+    instructions.hidden=expanded;
+    instructions.innerHTML=controls+'<br>'+state.guidance();
+    timeout=0;
+  };
   let timeout=0,notice='';
   function message(text:string) {
     notice=text;timeout=performance.now()+2600;
   }
+  const letter=new T.Mesh(new T.BoxGeometry(.222,.004,.119),new T.MeshLambertMaterial({color:'#fff8eb'}));
+  letter.visible=false;letter.position.set(-1.01,.036,3.911);scene.add(letter);
+  let delivered=false;
+  state.actions.door={label:'Study door',use(){
+    if(!state.sealed||delivered){message(delivered?'':'There is a narrow gap beneath the door.');return;}
+    delivered=true;letter.visible=true;state.deliver();
+    this.label='Study door';this.read=true;
+  }};
   let drawer=false, extend=0;
   state.actions.drawer={label:'Open drawer',use(){
     if(!drawer&&camera.position.x>.34&&camera.position.z<1.38){
@@ -181,6 +204,8 @@ export async function play(view: HTMLElement, state: Controls) {
   function use(){
     const id=aim();
     if(id && state.actions[id]){
+      timeout=0;
+      help.setAttribute('aria-expanded','false');
       instructions.hidden=true;
       state.actions[id].use();
     }
@@ -267,16 +292,22 @@ export async function play(view: HTMLElement, state: Controls) {
     for(const obj of [...drawerParts,...targets.drawer!,...targets.adapter!]){
       obj.position.z=extend;obj.updateMatrixWorld();
     }
+    if(delivered&&letter.position.z<4.52){
+      letter.position.z+=dt*.32;
+      letter.position.y=Math.max(.006,letter.position.y-dt*.17);
+    }
     selected=aim();
     canvas.style.cursor=drag?'grabbing':selected?'pointer':'grab';
-    hint.textContent=now<timeout?notice:state.actions[selected]?.label??'';
+    if(now<timeout&&selected&&selected!=='drawer'&&selected!=='adapter'&&selected!=='door')timeout=0;
+    hint.textContent=help.getAttribute('aria-expanded')==='true'&&!instructions.hidden?'':now<timeout?notice:state.actions[selected]?.label??'';
     for(const [id,meshes] of Object.entries(targets)){
       const hot=id===selected;
-      const intensity=hot?.21:state.actions[id]?.read?0:id==='drive'||id==='adapter'?.13+.07*Math.sin(now*.003):.004+.004*Math.sin(now*.002);
+      const intensity=hot?(id==='door'?.024:.115):state.actions[id]?.read?0:id==='drive'||id==='adapter'?.13+.07*Math.sin(now*.003):.004+.004*Math.sin(now*.002);
       for(const m of meshes){
         if(m.material.emissiveMap)continue;
         if(id==='drive'&&state.hasDrive){m.material.emissive.set(0);continue;}
-        m.material.emissive.setRGB(intensity,intensity*.61,intensity*.20);
+        const glow=id==='door'&&hot&&m.geometry.boundingSphere?.radius!<.2?.27:intensity;
+        m.material.emissive.setRGB(glow,glow*.61,glow*.20);
       }
     }
     dust.position.y=.054*Math.sin(now*.00032);
