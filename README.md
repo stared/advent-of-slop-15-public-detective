@@ -2,7 +2,7 @@
 
 A first-person 3D mystery for [Public detective, Day 15](https://advent-of-slop.quesma.com/day/15/). In December 2041 a marking machine returns to the Warsaw flat of a social scientist who once taught school. The calendar stopped fifteen years ago.
 
-Start with the wall calendar. Walk with WASD, turn with a drag or the arrow keys, and click an object or press E to inspect it. Use F for the inspection light and Space to briefly highlight objects. Selecting the charger or drive from a distance moves you closer unless you prefer reduced motion. On touchscreens, slide the left pad to walk, drag elsewhere to turn and tap to use objects. Connect the phone and laptop separately to inspect what still works offline. Turn pages with the arrows and put papers down with Escape. Compare the letters and voice transcripts, correct the class register under the calendar and predict what happened in a real classroom study. Check the exam sheets before delivering your own reply. The remaining papers can be explored in any order. Press H for controls and a hint. Your answer stays in memory until reload.
+Start with the wall calendar. Walk with WASD, turn with a drag or the arrow keys, and click an object or press E to inspect it. Use F for the inspection light and Space to briefly highlight objects. Selecting the charger, drive or final delivery from a distance moves you closer unless you prefer reduced motion. On touchscreens, slide the left pad to walk, drag elsewhere to turn and tap to use objects. Connect the phone and laptop separately to inspect what still works offline. Turn pages with the arrows and put papers down with Escape. Compare the letters and voice transcripts, correct the class register under the calendar and predict what happened in a real classroom study. Check the exam sheets before delivering your own reply. The remaining papers can be explored in any order. Press H for controls and a hint. Your answer stays in memory until reload.
 
 ## Sources
 
@@ -37,7 +37,7 @@ The laptop lists digital copies of [Amnesia](https://store.steampowered.com/app/
 
 ## How it was made
 
-GPT-6 in Codex researched the sources and built the game with TypeScript, [Three.js](https://threejs.org/), CSS, Vite and Web Audio. OpenAI image generation supplied the surface textures, printed photos and Warsaw panorama. The room geometry is procedural. A CPU ray tracer bakes static lighting into vertex colours. A shadow map handles the inspection light. The paper, printed text, graphs and markings are rendered in the browser. Web Audio synthesises the room tone, electric hum, machinery, footsteps and paper sounds. The wall switch changes the light bake and the sound together. Chrome playthroughs at desktop and phone sizes were used for visual review. Token usage was unavailable in the session.
+GPT-6 in Codex researched the sources and built the game with TypeScript, [Three.js](https://threejs.org/), CSS, Vite and Web Audio. OpenAI image generation supplied the surface textures, printed photos and Warsaw panorama. The room geometry is procedural. A CPU ray tracer bakes static lighting into vertex colours. A shadow map handles the inspection light. Reflections approximate the lamp and window shapes with ray intersections in a fragment shader. The paper, printed text, graphs and markings are rendered in the browser. Web Audio synthesises the room tone, electric hum, machinery, footsteps and paper sounds. The wall switch changes the light bake and the sound together. Chrome playthroughs at desktop and phone sizes were used for visual review. Token usage was unavailable in the session.
 
 Run `pnpm install`, `pnpm dev` and `pnpm build`. Vite produces a static site in `dist/`.
 
@@ -51,4 +51,4 @@ clang++ -O3 -ffast-math -std=c++20 scripts/bake.cpp -o /tmp/flat-bake
 
 ## Playing through a build
 
-Run `pnpm build` then `pnpm test` with Google Chrome installed. [Playwright](https://playwright.dev/) drives Chrome through the room using the visible controls. The desktop routes check both orders of discovery, including the recall exercise for players who read the results early. A separate mobile viewport checks touch highlights, paper handling and help. Set `BASE` to test an existing deployment.
+Run `pnpm build` then `pnpm test` with Google Chrome installed. [Playwright](https://playwright.dev/) drives Chrome through the room using the visible controls. The desktop routes check both orders of discovery, including the recall exercise for players who read the results early. A separate portrait run uses touch controls for the entire investigation and checks that marks persist after putting down the register. Set `BASE` to test an existing deployment.

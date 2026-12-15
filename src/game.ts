@@ -1,4 +1,5 @@
 import {finishes, reflectionShader} from './reflections';
+import {makeRegister} from './register';
 import {winter} from './weather';
 import { sound } from './sound';
 import * as T from 'three';
@@ -17,6 +18,8 @@ export type Controls = {
   letters:boolean;
   backup:boolean;
   sealed:boolean;
+  crossed:Set<string>;
+  signed:boolean;
   update:()=>void;
   guidance:()=>string;
   deliver:()=>void;
@@ -130,6 +133,9 @@ export async function play(view: HTMLElement, state: Controls) {
     scene.add(mesh);
     if(id)(targets[id]??=[]).push(mesh);
   }
+  const register=makeRegister(state);
+  scene.add(register.sheet);
+  targets.paper0!.push(register.sheet);
   scene.add(new T.AmbientLight(0xffffff,Math.PI));
   const beam=new T.SpotLight(0xffefd8,13,6,.393,.82);
   beam.castShadow=true;beam.shadow.camera.near=.04;
@@ -374,7 +380,17 @@ export async function play(view: HTMLElement, state: Controls) {
         approachItem(id,new T.Vector3(-1.01,.024,4.3));
       }else if(!reduceMotion&&(id==='adapter'||id==='drive')&&hit.distance>1.46){
         approachItem(id,hit.point);
-      }else state.actions[id].use();
+      }else {
+        state.actions[id].use();
+        const opened=document.querySelector<HTMLDialogElement>('dialog[open]');
+        if(opened&&!reduceMotion){
+          const x=cursor.x*innerWidth*.42, y=-cursor.y*innerHeight*.42;
+          opened.animate([
+            { opacity:.32, transform:`translate(${x}px,${y}px) perspective(840px) rotateX(${Math.max(0,-cursor.y)*52}deg) scale(.22)` },
+            { opacity:1,transform:'none' }
+          ],{duration:280,easing:'cubic-bezier(.16,.76,.32,1)'});
+        }
+      }
     }
   }
   const scan=view.querySelector<HTMLButtonElement>('.scan')!;
@@ -524,6 +540,7 @@ export async function play(view: HTMLElement, state: Controls) {
     circuit.value=power;
     flare.material.opacity=power;
     for(const bulb of bulbs)bulb.emissiveIntensity=power;
+    register.update(dt,power,reduceMotion);
     updateLift(dt);
     selected=approach.id||pick()?.object.name||'';
     const scanStrength=T.MathUtils.smoothstep(scanTime-now,0,650);

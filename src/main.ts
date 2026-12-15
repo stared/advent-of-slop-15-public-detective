@@ -6,9 +6,10 @@ import { installShelf } from './library';
 import { installDevices } from './devices';
 import { files, type Sheet } from './papers';
 
-const app = document.querySelector<HTMLElement>('#app')!;
 import { play, type Controls } from './game';
 import { investigation, postcards } from './inquiry';
+
+const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `<section class="view">
   <div class="hint" role="status"></div>
   <div class="instructions"><b>WASD</b> walk　 <b>Drag</b> look　 <b>Click</b> inspect　 <b>Space</b> highlight</div>
@@ -34,6 +35,8 @@ const state: Controls = {
   letters: false,
   backup: false,
   sealed: false,
+  crossed: new Set(),
+  signed: false,
   update,
   guidance: () => story.guidance(),
   deliver: () => story.deliver(),
@@ -65,7 +68,10 @@ for (const [id, file, title] of [
 }
 state.actions.satchel = {
   label: 'Inside the satchel',
-  use() { openFile(files.length-1) }
+  use() {
+    this.read = true;
+    openFile(files.length - 1);
+  },
 };
 installDevices(view, state);
 installShelf(view, state);
@@ -86,8 +92,8 @@ function openFile(i: number, initial?: number) {
   page = initial ?? 0;
   if (i === 0 && story.ready) page = files[0]!.sheets.length;
   if (i === 3 && story.opened && initial === undefined) page = 1;
-  dialog.showModal();
   show();
+  dialog.showModal();
 }
 function chart(rows: NonNullable<Sheet['rows']>) {
   const max = Math.max(...rows.map((r) => r[1])),
@@ -115,27 +121,36 @@ function show() {
   const intro = current === 0 && page === 0;
   article.dataset.paper = ['calendar', 'photo', 'book', 'exam', 'window', 'family', 'satchel'][current]!;
   article.classList.toggle('answer', test);
+  const forwardLabel = () => {
+    if (test) return state.sealed ? 'Put down' : 'Fold reply';
+    if (exam && page === 0) return 'My answer sheet →';
+    if (page === length - 1) return 'Put down';
+    if (intro) return 'Reading list →';
+    if (sheet?.print) return 'Notes behind the print →';
+    if (letters) return 'Research notes →';
+    return 'Next →';
+  };
   article.innerHTML = `
     <header>${file.name} &nbsp; / &nbsp; ${page + 1} of ${length}<button aria-label="Put down" id="close">×</button></header>
     ${
-      sheet?.print ?
-        `<figure><div class="print ${sheet.print}" role="img" aria-label="${sheet.title}"></div>
-        <figcaption>${sheet.body}</figcaption></figure><aside>${sheet.note}</aside>` :
-      sheet
-        ? `<h1>${sheet.title}</h1>
+      sheet?.print
+        ? `<figure><div class="print ${sheet.print}" role="img" aria-label="${sheet.title}"></div>
+        <figcaption>${sheet.body}</figcaption></figure><aside>${sheet.note}</aside>`
+        : sheet
+          ? `<h1>${sheet.title}</h1>
       ${sheet.quote ? `<div class="quote ${sheet.quote.length > 15 ? 'long' : ''}">${sheet.quote}</div>` : ''}
       ${sheet.metric ? `<h2>${sheet.metric}</h2>` : ''}
       ${sheet.rows ? chart(sheet.rows) : ''}
       ${letters ? postcards() : `<p>${sheet.body}</p>`}
       ${sheet.url ? `<a href="${sheet.url}" target="_blank" rel="noopener">${sheet.cite} ↗</a>` : ''}
       ${exam && page === 0 ? story.comparison() : `<aside>${sheet.note}</aside>`}`
-        : test
-          ? story.finalSheet()
-          : story.register()
+          : test
+            ? story.finalSheet()
+            : story.register()
     }
     <footer><button id="back" ${page ? '' : 'disabled'}>← Back</button>
     ${test ? '<button id="notes">Research notes</button>' : ''}
-    <button id="next">${test && state.sealed ? 'Put down' : test ? 'Fold reply' : exam && page === 0 ? 'My answer sheet →' : page === length - 1 ? 'Put down' : intro ? 'Reading list →' : sheet?.print ? 'Notes behind the print →' : letters ? 'Research notes →' : 'Next →'}</button></footer>`;
+    <button id="next">${forwardLabel()}</button></footer>`;
   story.bind(article);
   const field = article.querySelector('textarea');
   if (field) {

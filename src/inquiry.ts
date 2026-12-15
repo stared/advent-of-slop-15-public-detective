@@ -2,7 +2,7 @@ import { sound } from './sound';
 import type { Controls } from './game';
 
 // Fictional alumni correspondence. Identifiers tie the two media together.
-const voices = [
+export const voices = [
   ['02', 'Ola', 'Tie a bowline. Only with my eyes shut.'],
   ['04', 'Michał', 'The first four bars of the piece we played for you.'],
   ['07', 'Jan', 'Find south with a watch. I still wear the one with hands.'],
@@ -11,7 +11,7 @@ const voices = [
   ['16', 'Zofia', 'Get home from school. I could describe every turn.'],
   ['18', 'Tomek', 'Your phone number. Do you still live there?'],
 ] as const;
-const letters = [
+export const letters = [
   ['04', 'Michał', 'Found the sheet music. I got the third bar wrong.'],
   ['06', 'Agnieszka', 'Mend a sock with a light bulb inside it.'],
   ['13', 'Adam', 'Count to ten in Finnish. I forget why we learnt that.'],
@@ -39,9 +39,8 @@ export function postcards() {
 }
 
 export function investigation(state: Controls, refresh: () => void) {
-  const crossed = new Set<string>();
-  let marked = false,
-    delivered = false,
+  const crossed = state.crossed;
+  let delivered = false,
     answer = '';
   let prediction = '',
     opened = false,
@@ -55,14 +54,14 @@ export function investigation(state: Controls, refresh: () => void) {
       return 'Look on the low cabinet by the door, behind you. Take the drive marked BACKUP.';
     if (!state.backup) return 'Power the laptop and connect the backup drive.';
     if (!state.letters) return 'The replies on paper are in the red exercise book.';
-    if (!marked) return 'Return to the calendar. Count each pupil once, even if they wrote and called.';
+    if (!state.signed) return 'Return to the calendar. Count each pupil once, even if they wrote and called.';
     if (!prediction) return 'There’s a folded seminar exercise behind the calendar. Make your prediction.';
     if (!opened)
       return 'Turn over the exam sheets beside the laptop. Compare practice with the unaided exam.';
     return 'Your answer sheet is under the exam results beside the laptop.';
   }
   function register() {
-    if (marked) return forecast();
+    if (state.signed) return forecast();
     const count = letters.length + voices.length - crossed.size;
     return `<section class="register">
       <h2>Class 4B　 /　 Return register</h2>
@@ -123,7 +122,7 @@ ${prediction === 'Below the first group' ? 'The direction was right. I underline
           : `${missed[1]} also left a recording.`;
         return;
       }
-      marked = true;
+      state.signed = true;
       refresh();
     };
   }
@@ -158,7 +157,7 @@ ${prediction === 'Below the first group' ? 'The direction was right. I underline
       return state.letters && state.backup;
     },
     get marked() {
-      return marked;
+      return state.signed;
     },
     get answer() {
       return answer;

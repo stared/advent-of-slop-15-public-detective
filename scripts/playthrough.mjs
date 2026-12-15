@@ -35,6 +35,11 @@ async function desktop(early) {
   const click = (s) => p.locator(s).click();
   const check = async (s, pattern) => assert.match(await p.locator(s).innerText(), pattern);
   if (early) {
+    await hit(472, 243);
+    await p.waitForSelector('article .print.class');
+    await p.keyboard.press('ArrowRight');
+    await check('article h1', /moving average/);
+    await close();
     await hit(815, 445);
     await check('article h1', /Without help/);
     await close();
@@ -116,7 +121,12 @@ async function desktop(early) {
   console.log(early ? 'Exam first with reduced motion passed' : 'Walk, collect, predict and deliver passed');
 }
 async function mobile() {
-  const p = await start({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p = await start({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  });
   await p.locator('.scan').tap();
   await p.waitForSelector('.scan[aria-pressed=true]');
   await p.touchscreen.tap(216, 335);
@@ -127,8 +137,58 @@ async function mobile() {
   await p.locator('#close').tap();
   await p.locator('.help').tap();
   assert.match(await p.locator('.instructions').innerText(), /drawer/);
+  await p.locator('.help').tap();
+  const tap = (x, y) => p.touchscreen.tap(x, y);
+  const act = (s) => p.locator(s).tap();
+  const c = await p.context().newCDPSession(p);
+  // Several swipes are needed for a half turn in portrait orientation.
+  async function drag(dx, dy) {
+    const n = Math.max(Math.ceil(Math.abs(dx) / 260), 1);
+    for (let i = 0; i < n; i++) {
+      const x = 195 - dx / n / 2,
+        y = 422 - dy / n / 2;
+      await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let j = 1; j <= 6; j++)
+        await c.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x + ((dx / n) * j) / 6, y: y + ((dy / n) * j) / 6 }],
+        });
+      await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await p.waitForTimeout(260);
+  }
+  await drag(110, 62);
+  await tap(195, 425);
+  await p.waitForTimeout(600);
+  await tap(205, 450);
+  await drag(-584, -24);
+  await tap(196, 420);
+  await drag(474, -38);
+  await tap(295, 484);
+  await act('.connect');
+  await act('.mount');
+  await act('.leave');
+  await tap(216, 335);
+  await act('[data-id="04"]');
+  await act('#close');
+  await tap(216, 335);
+  assert.equal(await p.locator('[data-id="04"]').getAttribute('aria-pressed'), 'true');
+  await act('[data-id="16"]');
+  await act('.mark');
+  await p.locator('.forecasts button').first().tap();
+  await act('#close');
+  await drag(110, 62);
+  await tap(148, 403);
+  await act('#next');
+  await p.locator('textarea').fill('Read a map.');
+  await act('#next');
+  await act('#next');
+  await drag(-776, 36);
+  await tap(195, 422);
+  await act('.help');
+  assert.match(await p.locator('.instructions').innerText(), /in the hall/);
   await p.close();
-  console.log('Touch controls and papers passed');
+  console.log('Touch controls, interrupted register and portrait delivery passed');
 }
 try {
   await desktop(true);
